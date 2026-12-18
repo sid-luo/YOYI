@@ -12,7 +12,7 @@
 
   const I18N = {
     zh: {
-      page_title_home: "YOYI — 永久免费的 Nightscout 替代方案 · 10 秒一键部署个人云端控糖看板",
+      page_title_home: "YOYI — 永久免费的 Nightscout 替代方案 · 快速安装个人云端控糖看板",
       page_title_guides: "连接与部署教程 — YOYI（免费 Nightscout 替代方案）",
       page_title_privacy: "隐私与安全说明 — YOYI（免费 Nightscout 替代方案）",
       nav_home: "概览",
@@ -24,8 +24,8 @@
 
       hero_eyebrow: "免费开源的 Nightscout 替代方案 · 兼容 API v1 / v2 / v3",
       hero_title: "极简、免费、一键部署的个人控糖看板",
-      hero_lead: "无需服务器、无需 MongoDB 的轻量 Nightscout 替代方案——基于 Cloudflare 免费生态搭建，全面兼容 Nightscout 生态协议，约 10 秒即可拥有属于自己的实时控糖站点。",
-      cta_install: "约 10 秒免费部署",
+      hero_lead: "无需服务器、无需 MongoDB 的轻量 Nightscout 替代方案——基于 Cloudflare 免费生态搭建，全面兼容 Nightscout 生态协议，约 1 分钟即可拥有属于自己的实时控糖站点。",
+      cta_install: "快速安装",
       cta_demo: "在线体验 Demo",
       cta_guides: "查看图文教程",
       meta_free: "永久运行于 Cloudflare 免费套餐",
@@ -46,8 +46,8 @@
       stat_backend_lbl: "后端核心（压缩约 62 KB）",
       stat_front_val: "缩小 40×",
       stat_front_lbl: "前端含 10 国语言（对比原版 ~24 MB）",
-      stat_deploy_val: "≈ 10 秒",
-      stat_deploy_lbl: "真实 Cloudflare 账号一键装完",
+      stat_deploy_val: "≈ 1 分钟",
+      stat_deploy_lbl: "全流程快速安装，无需服务器与命令行",
       stat_cost_val: "$0 / 月",
       stat_cost_lbl: "无需服务器、无需额外数据库与域名",
 
@@ -62,7 +62,7 @@
       deploy_desc: "不需要懂代码或敲命令行，两种方式任选其一，数据都完全落在你自己的 Cloudflare 账号下。",
       m1_title: "快速安装站",
       m1_rec: "推荐 · 无需 GitHub",
-      m1_desc: "注册好免费的 Cloudflare 账号后，打开快速安装页授权即可，约 10 秒自动完成部署。",
+      m1_desc: "注册好免费的 Cloudflare 账号后，打开快速安装页授权即可，约 1 分钟自动完成部署。",
       m1_b1: "无需 GitHub 账号，也不用装任何本地软件",
       m1_b2: "部署完成自动提示下载 .txt 本地备份（含网址、密码与各 App 接入信息）",
       m1_b3: "日后更新可前往升级页一键无损升级，完整保留历史数据与配置",
@@ -113,10 +113,10 @@
       gt_trio: "Trio",
       gt_standard: "欧态 / 硅基 / 其他",
 
-      gi_intro: "只需注册好免费的 Cloudflare 账号，无需 GitHub、无需命令行，三步约 10 秒即可部署完成。",
+      gi_intro: "只需注册好免费的 Cloudflare 账号，无需 GitHub、无需命令行，三步约 1 分钟即可安装完成。",
       gi_s1: "打开快速安装站，点击「连接 Cloudflare 账号」完成官方最小权限授权。",
       gi_s2: "设置你的管理员密码（≥ 12 位，含大小写字母和数字）、默认血糖单位（mmol/L 或 mg/dL）与隐私模式，点击「一键部署」。",
-      gi_s3: "约 10 秒部署完成后，立即点击「下载 .txt 备份文件」妥善保存你的网址、密码与各 App 接入信息，然后即可打开你的个人 YOYI 站点。",
+      gi_s3: "部署完成后，立即点击「下载 .txt 备份文件」妥善保存你的网址、密码与各 App 接入信息，然后即可打开你的个人 YOYI 站点。",
       gi_fig1: "三步安装动态演示",
 
       gx_intro: "xDrip+ 支持用「一键粘贴地址」直接连接，无需分开填写密钥。",
@@ -187,8 +187,8 @@
 
       hero_eyebrow: "Free Open-Source Nightscout Alternative · API v1 / v2 / v3",
       hero_title: "Minimal, free, one-click CGM companion.",
-      hero_lead: "A drop-in serverless Nightscout alternative built for Cloudflare’s free tier—no VPS, no MongoDB, and no custom domain required. Deploy your own private CGM dashboard in ~10 seconds.",
-      cta_install: "Deploy Free in ~10s",
+      hero_lead: "A drop-in serverless Nightscout alternative built for Cloudflare’s free tier—no VPS, no MongoDB, and no custom domain required. Deploy your own private CGM dashboard in ~1 minute.",
+      cta_install: "Quick Install",
       cta_demo: "Try Live Demo",
       cta_guides: "Setup Guides",
       meta_free: "Runs on Cloudflare Free Tier",
@@ -209,8 +209,8 @@
       stat_backend_lbl: "Backend core (~62 KB gzip)",
       stat_front_val: "40× smaller",
       stat_front_lbl: "Complete 10-language UI vs ~24 MB original",
-      stat_deploy_val: "~10 sec",
-      stat_deploy_lbl: "Verified live one-click deploy time",
+      stat_deploy_val: "~1 min",
+      stat_deploy_lbl: "Guided setup—no GitHub or CLI needed",
       stat_cost_val: "$0 / mo",
       stat_cost_lbl: "No VPS, database, or domain needed",
 
@@ -225,7 +225,7 @@
       deploy_desc: "No CLI and no server setup. Both paths deploy cleanly into your own free Cloudflare account.",
       m1_title: "Quick Web Installer",
       m1_rec: "Recommended · No GitHub",
-      m1_desc: "Once your free Cloudflare account is ready, authorize and deploy directly in ~10 seconds.",
+      m1_desc: "Once your free Cloudflare account is ready, authorize and deploy directly in ~1 minute.",
       m1_b1: "No GitHub account and no local tools required",
       m1_b2: "Downloads a local .txt backup with your URL, API_SECRET, and app connection strings",
       m1_b3: "Non-destructive one-click upgrades preserve all historical data and settings",
@@ -276,10 +276,10 @@
       gt_trio: "Trio",
       gt_standard: "Ottai / Sibionics / Other",
 
-      gi_intro: "All you need is a free Cloudflare account—no GitHub and no CLI. Deployment takes ~10 seconds.",
+      gi_intro: "All you need is a free Cloudflare account—no GitHub and no CLI. Guided setup takes ~1 minute.",
       gi_s1: "Open the Quick Installer and authorize minimal temporary Cloudflare access.",
       gi_s2: "Choose a strong API_SECRET (≥ 12 chars with upper, lower, and digits), preferred units (mmol/L or mg/dL), and privacy mode, then click Deploy.",
-      gi_s3: "In ~10 seconds your site is live. Save the local .txt configuration backup and open your personal YOYI dashboard.",
+      gi_s3: "Once your site is live, save the local .txt configuration backup and open your personal YOYI dashboard.",
       gi_fig1: "Three-step installation walkthrough",
 
       gx_intro: "xDrip+ connects with a single copy-paste URL that embeds your API secret.",

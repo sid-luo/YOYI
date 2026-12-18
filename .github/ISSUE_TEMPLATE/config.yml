@@ -2,7 +2,7 @@ blank_issues_enabled: false
 contact_links:
   - name: 一键安装与无损升级 / Quick Installer & Upgrade
     url: https://install.hiyoyi.com
-    about: 无需服务器与代码，10 秒将 YOYI 部署到你自己的 Cloudflare 账号
+    about: 无需服务器与代码，约 1 分钟将 YOYI 部署到你自己的 Cloudflare 账号
   - name: 官方网站与文档 / Official Website & Guides
     url: https://hiyoyi.com
     about: 查看完整功能介绍、在线演示与各控糖 App 接入图文教程

@@ -6,7 +6,7 @@
 
 # YOYI — 永久免费的 Cloudflare 无服务器 Nightscout 替代方案
 
-[English](README.md) | **简体中文** · 🌐 [官方网站](https://hiyoyi.com) · ⚡ [10 秒一键部署](https://install.hiyoyi.com) · 👀 [在线体验 Demo](https://demo.hiyoyi.com) · 📖 [连接教程](https://hiyoyi.com/guides/)
+[English](README.md) | **简体中文** · 🌐 [官方网站](https://hiyoyi.com) · ⚡ [快速安装](https://install.hiyoyi.com) · 👀 [在线体验 Demo](https://demo.hiyoyi.com) · 📖 [连接教程](https://hiyoyi.com/guides/)
 
 **YOYI** 是一款基于 **Cloudflare Workers + SQLite** 开发的开源免费 **Nightscout 替代方案**，永久运行在 Cloudflare 免费套餐内，全面兼容 **Nightscout 生态协议**（API v1 / v2 / v3、`/pebble`、WebSocket 与 Socket.IO）。
 
@@ -25,7 +25,7 @@ YOYI 是独立的开源社区项目，并非 Nightscout 官方发布。YOYI 后�
 
 ### 模式一：无 Git 网页快速安装器（推荐）
 
-- **极速上手，约 10 秒部署上线**：只要注册好免费的 Cloudflare 账号，无需 GitHub、无需命令行，点几下即可完成部署；
+- **快速上手，约 1 分钟安装完成**：只要注册好免费的 Cloudflare 账号，无需 GitHub、无需命令行，点几下即可完成部署；
 - 自动生成 `*.pages.dev` 推荐访问入口与 `*.workers.dev` 备用地址，部署完成立即自动撤销临时授权，并提供 **一键本地下载 `.txt` 配置备份文件**（内含各大 App 现成填入格式）；
 - 支持通过 **`/upgrade/` 网页一键无损升级**，完整保留历史血糖数据、访问地址、密码与全部自定义设置；
 - 详细图文流程见 [快速部署与升级指南](docs/guides/QUICK_INSTALL.zh-CN.md)，安装器源码与自托管说明见 [installer/README.md](installer/README.md)。

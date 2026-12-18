@@ -6,7 +6,7 @@
 
 # YOYI — Free, Serverless Nightscout Alternative on Cloudflare
 
-**English** | [简体中文](README.zh-CN.md) · 🌐 [hiyoyi.com](https://hiyoyi.com) · ⚡ [10-Second Quick Installer](https://install.hiyoyi.com) · 👀 [Live Demo](https://demo.hiyoyi.com) · 📖 [Setup Guides](https://hiyoyi.com/guides/)
+**English** | [简体中文](README.zh-CN.md) · 🌐 [hiyoyi.com](https://hiyoyi.com) · ⚡ [Quick Install](https://install.hiyoyi.com) · 👀 [Live Demo](https://demo.hiyoyi.com) · 📖 [Setup Guides](https://hiyoyi.com/guides/)
 
 **YOYI** is a free, open-source, drop-in **Nightscout alternative** built natively on **Cloudflare Workers + SQLite**, designed to run permanently inside Cloudflare’s free tier with full **Nightscout protocol** compatibility (API v1 / v2 / v3, `/pebble`, WebSocket & Socket.IO).
 
@@ -25,7 +25,7 @@ Configure and deploy either mode directly into your own free Cloudflare account�
 
 ### Mode 1: No-Git Web Quick Installer *(Recommended)*
 
-- **Live in ~10 seconds**: once you have a free Cloudflare account, no GitHub account and no CLI are needed—just click through three guided steps
+- **Live in ~1 minute**: once you have a free Cloudflare account, no GitHub account and no CLI are needed—just click through three guided steps
 - Automatically creates a `*.pages.dev` entry URL (plus a backup `*.workers.dev` URL), revokes temporary OAuth authorization immediately, and lets you **download a local `.txt` configuration backup** with ready-to-paste app URLs
 - Supports **one-click in-place upgrades** (`/upgrade/`) while preserving all glucose history, URLs, secret, and settings
 - Full installer source and self-hosting guide: [installer/README.md](installer/README.md) · Step-by-step walkthrough: [Quick Deployment Guide](docs/guides/QUICK_INSTALL.md)
