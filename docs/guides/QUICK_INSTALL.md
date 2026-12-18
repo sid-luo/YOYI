@@ -67,7 +67,7 @@ Open **`/upgrade/`** on the installer site and connect the same Cloudflare accou
 
 If you already use GitHub and want your own repository copy:
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/sid-luo/yoyi)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/sid-luo/YOYI)
 
 1. Click **Deploy to Cloudflare** above and sign in to Cloudflare;
 2. Connect your GitHub account and check **Create private Git repository**;
@@ -80,7 +80,7 @@ If you already use GitHub and want your own repository copy:
 ## Mode 3: CLI Deployment (For Developers)
 
 ```bash
-git clone https://github.com/sid-luo/yoyi.git
+git clone https://github.com/sid-luo/YOYI.git
 cd yoyi
 npm install
 npx wrangler login

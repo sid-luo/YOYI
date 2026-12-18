@@ -67,7 +67,7 @@ YOYI 提供 **两种一键部署方式**（以及面向开发者的命令行方�
 
 如果你本来就有 GitHub 账号，或者希望把代码保存在自己的 GitHub 私有仓库中：
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/sid-luo/yoyi)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/sid-luo/YOYI)
 
 1. 点击上方橙色的 **Deploy to Cloudflare** 按钮，登录 Cloudflare；
 2. 在 **Git account** 处关联你的 GitHub 账号，并建议勾选 **Create private Git repository**（创建私有仓库）；
@@ -82,7 +82,7 @@ YOYI 提供 **两种一键部署方式**（以及面向开发者的命令行方�
 ## 模式三：本地命令行部署（适合开发者）
 
 ```bash
-git clone https://github.com/sid-luo/yoyi.git
+git clone https://github.com/sid-luo/YOYI.git
 cd yoyi
 npm install
 npx wrangler login

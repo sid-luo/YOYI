@@ -3,7 +3,7 @@
   "version": "2026.12.17",
   "releaseVersion": "20261217",
   "private": true,
-  "description": "YOYI — Free, serverless Nightscout alternative on Cloudflare Workers + SQLite (API v1/v2/v3 compatible)",
+  "description": "YOYI — Free, Serverless Nightscout Alternative on Cloudflare Workers + SQLite (API v1/v2/v3 Compatible)",
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {

@@ -18,9 +18,9 @@ const siteConfig = {
   demoUrl: process.env.SITE_DEMO_URL || "https://demo.hiyoyi.com",
   installUrl: process.env.SITE_INSTALL_URL || "https://install.hiyoyi.com",
   upgradeUrl: process.env.SITE_UPGRADE_URL || (process.env.SITE_INSTALL_URL ? `${process.env.SITE_INSTALL_URL.replace(/\/+$/, "")}/upgrade/` : "https://install.hiyoyi.com/upgrade/"),
-  repoUrl: process.env.SITE_REPO_URL || "https://github.com/sid-luo/yoyi",
+  repoUrl: process.env.SITE_REPO_URL || "https://github.com/sid-luo/YOYI",
   xUrl: process.env.SITE_X_URL || "https://x.com/Sid_Luo",
-  deployButtonUrl: process.env.SITE_DEPLOY_BTN_URL || "https://deploy.workers.cloudflare.com/?url=https://github.com/sid-luo/yoyi",
+  deployButtonUrl: process.env.SITE_DEPLOY_BTN_URL || "https://deploy.workers.cloudflare.com/?url=https://github.com/sid-luo/YOYI",
 };
 
 function cleanDirContents(dir) {

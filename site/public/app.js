@@ -5,9 +5,9 @@
     demoUrl: "https://demo.hiyoyi.com",
     installUrl: "https://install.hiyoyi.com",
     upgradeUrl: "https://install.hiyoyi.com/upgrade/",
-    repoUrl: "https://github.com/sid-luo/yoyi",
+    repoUrl: "https://github.com/sid-luo/YOYI",
     xUrl: "https://x.com/Sid_Luo",
-    deployButtonUrl: "https://deploy.workers.cloudflare.com/?url=https://github.com/sid-luo/yoyi",
+    deployButtonUrl: "https://deploy.workers.cloudflare.com/?url=https://github.com/sid-luo/YOYI",
   };
 
   const I18N = {
@@ -186,7 +186,7 @@
       theme_toggle_aria: "Toggle Slate or Paper White theme",
 
       hero_eyebrow: "Free Open-Source Nightscout Alternative · API v1 / v2 / v3",
-      hero_title: "Minimal, free, one-click CGM companion.",
+      hero_title: "Minimal, Free, One-Click CGM Companion",
       hero_lead: "A drop-in serverless Nightscout alternative built for Cloudflare’s free tier—no VPS, no MongoDB, and no custom domain required. Deploy your own private CGM dashboard in ~1 minute.",
       cta_install: "Quick Install",
       cta_demo: "Try Live Demo",
@@ -203,7 +203,7 @@
       t_warm: "E-Paper",
       t_white: "Paper White",
 
-      why_arch_title: "Radically lightweight, full Nightscout protocol fidelity",
+      why_arch_title: "Radically Lightweight, Full Nightscout Protocol Fidelity",
       why_arch_desc: "YOYI is an independent open-source community project, not an official Nightscout release. Rewritten from scratch for Cloudflare’s edge while keeping complete compatibility with CGM and closed-loop apps.",
       stat_backend_val: "< 300 KB",
       stat_backend_lbl: "Backend core (~62 KB gzip)",
@@ -214,14 +214,14 @@
       stat_cost_val: "$0 / mo",
       stat_cost_lbl: "No VPS, database, or domain needed",
 
-      f1_title: "Zero maintenance, works without a custom domain",
+      f1_title: "Zero Maintenance, No Custom Domain Needed",
       f1_desc: "Runs entirely inside your free Cloudflare account. Use the included pages.dev and workers.dev addresses out of the box, or bind your own domain anytime.",
-      f2_title: "Your data stays yours",
+      f2_title: "Your Data Stays Yours",
       f2_desc: "Every glucose reading and treatment lives in your own isolated Durable Object SQLite database. Turn on Private mode with one click and share read-only links with family.",
-      f3_title: "Full Nightscout ecosystem compatibility",
+      f3_title: "Full Nightscout Ecosystem Compatibility",
       f3_desc: "Supports API v1/v2/v3, WebSocket, and Socket.IO—connect xDrip+, AndroidAPS, Loop, Trio, Ottai/Sibionics, and /pebble watch faces, plus multi-channel alerts.",
 
-      deploy_title: "Two free one-click ways to deploy",
+      deploy_title: "Two Free One-Click Ways to Deploy",
       deploy_desc: "No CLI and no server setup. Both paths deploy cleanly into your own free Cloudflare account.",
       m1_title: "Quick Web Installer",
       m1_rec: "Recommended · No GitHub",
@@ -240,7 +240,7 @@
       m2_btn: "Deploy to Cloudflare",
       m2_repo: "View on GitHub",
 
-      showcase_title: "Calm on your desk, handy on your phone, clear in your stats",
+      showcase_title: "Calm on Your Desk, Handy on Your Phone, Clear in Your Stats",
       showcase_desc: "Equally comfortable as an always-on bedside monitor, mobile PWA, or personal data summary with one-click local export.",
       sh_mob_title: "Responsive Mobile PWA",
       sh_mob_desc: "Add to your iPhone or Android home screen for instant glucose, IOB/COB, and 48-hour swipeable trends.",

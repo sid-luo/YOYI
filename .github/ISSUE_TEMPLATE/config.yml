@@ -10,5 +10,5 @@ contact_links:
     url: https://demo.hiyoyi.com
     about: 体验深岩 / 纯黑 / 电子纸 / 纸白四主题、报表与设置页面
   - name: 漏洞私密报告 / Security Policy
-    url: https://github.com/sid-luo/yoyi/blob/main/SECURITY.md
+    url: https://github.com/sid-luo/YOYI/blob/main/SECURITY.md
     about: 发现安全漏洞请勿发公开 Issue，请按安全政策私密提交

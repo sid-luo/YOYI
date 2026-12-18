@@ -1,7 +1,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-en-dark.png" />
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/banner-en-light.png" />
-  <img alt="YOYI — Minimal, free, one-click CGM companion" src="docs/assets/banner-en-light.png" />
+  <img alt="YOYI — Minimal, Free, One-Click CGM Companion" src="docs/assets/banner-en-light.png" />
 </picture>
 
 # YOYI — Free, Serverless Nightscout Alternative on Cloudflare
@@ -38,7 +38,7 @@ Configure and deploy either mode directly into your own free Cloudflare account�
 
 ### Mode 2: Deploy to Cloudflare via GitHub
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/sid-luo/yoyi)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/sid-luo/YOYI)
 
 Click the button above to copy a private repo into your GitHub account, enter a strong `API_SECRET` (≥ 12 characters with uppercase, lowercase, and numbers), and deploy automatically via Cloudflare Builds. See [Quick Deployment Guide](docs/guides/QUICK_INSTALL.md) for illustrated steps.
 

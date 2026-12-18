@@ -38,7 +38,7 @@ YOYI 是独立的开源社区项目，并非 Nightscout 官方发布。YOYI 后�
 
 ### 模式二：通过 GitHub 一键部署到 Cloudflare
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/sid-luo/yoyi)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/sid-luo/YOYI)
 
 点击上方橙色按钮即可自动复制一份私有仓库到你的 GitHub 账号，按提示填入不少于 12 位（含大小写字母与数字）的 `API_SECRET` 即可自动完成构建与部署。详细图文步骤见 [快速部署与升级指南](docs/guides/QUICK_INSTALL.zh-CN.md)。
 
