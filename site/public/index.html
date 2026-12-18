@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="midnight">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta id="themeColorMeta" name="theme-color" content="#111317" />
+  <title>YOYI — 永久免费的 Nightscout 替代方案 · 10 秒一键部署个人云端控糖看板</title>
+  <meta name="description" content="YOYI — Free, open-source serverless Nightscout alternative running permanently on Cloudflare Free Tier. Zero VPS or MongoDB; compatible with xDrip+, AndroidAPS (AAPS), Loop, Trio, Ottai & Sibionics." />
+  <meta name="keywords" content="YOYI, Nightscout, Nightscout alternative, free Nightscout, Nightscout Cloudflare, Nightscout 替代方案, 免费 Nightscout, CGM, xDrip+, AndroidAPS, AAPS, Loop, Trio, 1型糖尿病, 动态血糖" />
+  <link rel="canonical" href="https://hiyoyi.com/" />
+  <meta property="og:title" content="YOYI — Free Serverless Nightscout Alternative on Cloudflare" />
+  <meta property="og:description" content="Drop-in Nightscout replacement running permanently on Cloudflare Free Tier. Deploy in ~10 seconds with zero server or MongoDB. Works with xDrip+, AndroidAPS, Loop, Trio & Ottai." />
+  <meta property="og:url" content="https://hiyoyi.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://hiyoyi.com/assets/social-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css?v=20261218a" />
+</head>
+<body data-page="home">
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="./" aria-label="YOYI">
+        <svg class="brand-mark" width="18" height="23" viewBox="11 9 42 50" fill="none" aria-hidden="true">
+          <circle class="brand-dot" cx="32" cy="18.5" r="7.6" />
+          <path class="brand-arc" d="M16 18.5 A16 16 0 0 0 48 18.5 M32 34.5 V52.5" stroke-width="8.2" stroke-linecap="round"/>
+        </svg>
+        <svg class="brand-wordmark" width="57" height="16" viewBox="4 4 132 37" fill="none" aria-hidden="true">
+          <path class="brand-arc" d="M8 8.8 A12.5 12.5 0 0 0 33 8.8 M20.5 21.3 V36.2" stroke-width="6.8" stroke-linecap="round"/>
+          <circle class="brand-arc" cx="62" cy="22.5" r="13.7" stroke-width="6.8"/>
+          <path class="brand-arc" d="M91 8.8 A12.5 12.5 0 0 0 116 8.8 M103.5 21.3 V36.2" stroke-width="6.8" stroke-linecap="round"/>
+          <circle class="brand-dot" cx="131.3" cy="9.1" r="3.7"/>
+          <path class="brand-arc" d="M131.3 20.3 V36.2" stroke-width="6.8" stroke-linecap="round"/>
+        </svg>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-link active" href="./" data-i18n="nav_home">概览</a>
+        <a class="nav-link" href="./guides/" data-i18n="nav_guides">连接教程</a>
+        <a class="nav-link" href="./privacy/" data-i18n="nav_privacy">隐私与安全</a>
+        <a class="nav-link hide-xs" data-href="repoUrl" href="https://github.com/sid-luo/yoyi" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="nav-link hide-xs" data-href="xUrl" href="https://x.com/Sid_Luo" target="_blank" rel="noopener noreferrer" aria-label="X">X</a>
+      </nav>
+
+      <div class="nav-tools">
+        <button id="btnTheme" class="tool-btn tool-btn-icon" type="button" data-i18n-aria="theme_toggle_aria" aria-label="切换深岩或纸白外观">
+          <svg id="icoSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="icoMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button id="btnLang" class="tool-btn" type="button" data-i18n="lang_btn">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero + Interactive 4-Theme Stage -->
+    <section class="sec sec-first">
+      <div class="wrap">
+        <div class="hero-head">
+          <div class="hero-eyebrow" data-i18n="hero_eyebrow">免费开源的 Nightscout 替代方案 · 兼容 API v1 / v2 / v3</div>
+          <h1 class="hero-title" data-i18n="hero_title">极简、免费、一键部署的个人控糖看板</h1>
+          <p class="hero-lead" data-i18n="hero_lead">无需服务器、无需 MongoDB 的轻量 Nightscout 替代方案——基于 Cloudflare 免费生态搭建，全面兼容 Nightscout 生态协议，约 10 秒即可拥有属于自己的实时控糖站点。</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" data-href="installUrl" href="https://install.hiyoyi.com" target="_blank" rel="noopener noreferrer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span data-i18n="cta_install">约 10 秒免费部署</span>
+            </a>
+            <a class="btn" data-href="demoUrl" href="https://demo.hiyoyi.com" target="_blank" rel="noopener noreferrer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span data-i18n="cta_demo">在线体验 Demo</span>
+            </a>
+            <a class="btn" href="./guides/" data-i18n="cta_guides">查看图文教程</a>
+          </div>
+          <div class="hero-meta">
+            <span><i class="live-dot" aria-hidden="true"></i><span class="hero-meta-strong" data-i18n="meta_free">永久运行于 Cloudflare 免费套餐</span></span>
+            <span data-i18n="meta_privacy">数据 100% 存于你自己的账号</span>
+            <span data-i18n="meta_license">AGPL-3.0 开源免费</span>
+          </div>
+          <div class="hero-disclaimer" role="note">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <p><strong data-i18n="disc_label">非医疗器械免责声明：</strong><span data-i18n="disc_body">YOYI 为个人开发的开源软件，开发者不具备任何医疗及相关专业资质，本软件亦未在任何国家或地区申请或获得医疗器械认证，无法提供任何医疗建议、诊断或治疗手段。若你正在使用闭环系统，在本软件中录入碳水、临时目标等记录可能会同步并影响闭环软件的判断——这属于闭环软件自身行为，本软件不具备控制胰岛素泵或直接注射胰岛素的能力。</span></p>
+          </div>
+        </div>
+
+        <div class="stage-wrap">
+          <div class="stage-bar">
+            <span class="stage-caption" data-i18n="stage_caption">点击切换 4 套内置外观（真实界面截图）</span>
+            <div class="seg" id="stageSeg" role="group" aria-label="Theme preview switcher">
+              <button class="seg-btn active" type="button" data-stage="midnight" aria-pressed="true"><i class="sw sw-midnight"></i><span data-i18n="t_midnight">深岩</span></button>
+              <button class="seg-btn" type="button" data-stage="obsidian" aria-pressed="false"><i class="sw sw-obsidian"></i><span data-i18n="t_obsidian">纯黑</span></button>
+              <button class="seg-btn" type="button" data-stage="warm" aria-pressed="false"><i class="sw sw-warm"></i><span data-i18n="t_warm">电子纸</span></button>
+              <button class="seg-btn" type="button" data-stage="white" aria-pressed="false"><i class="sw sw-white"></i><span data-i18n="t_white">纸白</span></button>
+            </div>
+          </div>
+          <div class="stage-frame">
+            <img id="stageImg" src="./assets/screenshots/dashboard-midnight.png" alt="YOYI Dashboard Preview" data-zoom />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Architecture & Features -->
+    <section class="sec">
+      <div class="wrap split">
+        <div>
+          <h2 class="sec-title" data-i18n="why_arch_title">极度轻量，却完整承接 Nightscout 生态</h2>
+          <p class="sec-desc" data-i18n="why_arch_desc">YOYI 是独立的开源社区项目，并非 Nightscout 官方发布。前后端从零轻量化重写，却完整保留主流 CGM 与闭环 App 的每一项关键协议能力。</p>
+          <div class="stat-strip">
+            <div>
+              <span class="stat-val" data-i18n="stat_backend_val">&lt; 300 KB</span>
+              <span class="stat-lbl" data-i18n="stat_backend_lbl">后端核心（压缩约 62 KB）</span>
+            </div>
+            <div>
+              <span class="stat-val" data-i18n="stat_front_val">缩小 40×</span>
+              <span class="stat-lbl" data-i18n="stat_front_lbl">前端含 10 国语言（对比原版 ~24 MB）</span>
+            </div>
+            <div>
+              <span class="stat-val" data-i18n="stat_deploy_val">≈ 10 秒</span>
+              <span class="stat-lbl" data-i18n="stat_deploy_lbl">真实 Cloudflare 账号一键装完</span>
+            </div>
+            <div>
+              <span class="stat-val" data-i18n="stat_cost_val">$0 / 月</span>
+              <span class="stat-lbl" data-i18n="stat_cost_lbl">无需服务器、无需额外数据库与域名</span>
+            </div>
+          </div>
+        </div>
+
+        <ul class="feature-list">
+          <li>
+            <span class="f-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+            <div>
+              <h3 data-i18n="f1_title">免维护、免买域名，开箱即用</h3>
+              <p data-i18n="f1_desc">直接运行在你自己的免费 Cloudflare 账号里，可直接使用免费的 pages.dev 与 workers.dev 地址，也随时支持绑定自己的域名。</p>
+            </div>
+          </li>
+          <li>
+            <span class="f-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            <div>
+              <h3 data-i18n="f2_title">数据归你所有，隐私可控</h3>
+              <p data-i18n="f2_desc">你的每一条血糖与治疗记录都直接存入你名下独立的 Durable Object SQLite 数据库，开启私密模式后陌生人无法访问，家人可通过只读链接随时远程看糖。</p>
+            </div>
+          </li>
+          <li>
+            <span class="f-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span>
+            <div>
+              <h3 data-i18n="f3_title">全面兼容 Nightscout 生态协议</h3>
+              <p data-i18n="f3_desc">完整支持 API v1 / v2 / v3、WebSocket 与 Socket.IO，顺滑接入 xDrip+、AndroidAPS、Loop、Trio、欧态、硅基及手表 /pebble，并内置多渠道高低糖与无数据提醒。</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Two Free Deployment Paths -->
+    <section class="sec" id="deploy">
+      <div class="wrap">
+        <h2 class="sec-title" data-i18n="deploy_title">两种免费一键部署方式</h2>
+        <p class="sec-desc" data-i18n="deploy_desc">不需要懂代码或敲命令行，两种方式任选其一，数据都完全落在你自己的 Cloudflare 账号下。</p>
+
+        <div class="deploy-grid">
+          <div class="mode-panel mode-panel-rec">
+            <div>
+              <div class="mode-top">
+                <h3 data-i18n="m1_title">快速安装站</h3>
+                <span class="tag-rec" data-i18n="m1_rec">推荐 · 无需 GitHub</span>
+              </div>
+              <p data-i18n="m1_desc">注册好免费的 Cloudflare 账号后，打开快速安装页授权即可，约 10 秒自动完成部署。</p>
+              <ul class="check-list">
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="m1_b1">无需 GitHub 账号，也不用装任何本地软件</span></li>
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="m1_b2">部署完成自动提示下载 .txt 本地备份（含网址、密码与各 App 接入信息）</span></li>
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="m1_b3">日后更新可前往升级页一键无损升级，完整保留历史数据与配置</span></li>
+              </ul>
+            </div>
+            <div class="mode-actions">
+              <a class="btn btn-primary btn-sm" data-href="installUrl" href="https://install.hiyoyi.com" target="_blank" rel="noopener noreferrer" data-i18n="m1_btn_install">打开快速安装站</a>
+              <a class="btn btn-sm" data-href="upgradeUrl" href="https://install.hiyoyi.com/upgrade/" target="_blank" rel="noopener noreferrer" data-i18n="m1_btn_upgrade">已有站点？无损升级</a>
+            </div>
+          </div>
+
+          <div class="mode-panel">
+            <div>
+              <div class="mode-top">
+                <h3 data-i18n="m2_title">GitHub 一键部署</h3>
+              </div>
+              <p data-i18n="m2_desc">适合习惯用自己 GitHub 仓库托管源码、随时同步上游更新或自行二次修改的开发者。</p>
+              <ul class="check-list">
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="m2_b1">点击按钮自动复制仓库到你的 GitHub 账号并部署至 Cloudflare</span></li>
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="m2_b2">自定义 Worker 名称、密码（API_SECRET）与默认血糖单位</span></li>
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="m2_b3">完整开源（AGPL-3.0），随时审计每一行代码</span></li>
+              </ul>
+            </div>
+            <div class="mode-actions">
+              <a class="btn btn-sm" data-href="deployButtonUrl" href="https://deploy.workers.cloudflare.com/?url=https://github.com/sid-luo/yoyi" target="_blank" rel="noopener noreferrer" data-i18n="m2_btn">Deploy to Cloudflare</a>
+              <a class="btn btn-sm" data-href="repoUrl" href="https://github.com/sid-luo/yoyi" target="_blank" rel="noopener noreferrer" data-i18n="m2_repo">查看 GitHub 源码</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mobile & Personal Stats Showcase -->
+    <section class="sec">
+      <div class="wrap">
+        <h2 class="sec-title" data-i18n="showcase_title">手机、桌面与日常统计，一眼清清爽爽</h2>
+        <p class="sec-desc" data-i18n="showcase_desc">无论放在书桌当实时血糖钟、手机随身看糖，还是随时整理个人周期数据并本地导出，都克制顺手。</p>
+
+        <div class="showcase-grid">
+          <div class="visual-col">
+            <div class="visual-shot">
+              <img data-src-zh="./assets/screenshots/mobile-showcase.png" data-src-en="./assets/screenshots/mobile-showcase-en.png" src="./assets/screenshots/mobile-showcase.png" alt="YOYI Mobile Dashboard" data-zoom />
+            </div>
+            <h3 data-i18n="sh_mob_title">手机自适应看板</h3>
+            <p data-i18n="sh_mob_desc">支持添加至 iPhone / Android 主屏幕，随时随地单手查看血糖、IOB/COB 与 48 小时曲线。</p>
+          </div>
+
+          <div class="visual-col">
+            <div class="visual-shot">
+              <img data-src-zh="./assets/screenshots/reports-zh.png" data-src-en="./assets/screenshots/reports-en.png" src="./assets/screenshots/reports-zh.png" alt="YOYI Personal Stats & Export" data-zoom />
+            </div>
+            <h3 data-i18n="sh_rep_title">周期数据统计 &amp; 本地导出</h3>
+            <p data-i18n="sh_rep_desc">实时切换 mmol/L 与 mg/dL，支持将个人历史数据本地导出为多页 A4 PDF、CSV 表格或 Nightscout 兼容 JSON 备份。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ecosystem Compatibility Index -->
+    <section class="sec">
+      <div class="wrap">
+        <h2 class="sec-title" data-i18n="eco_title">主流控糖生态接入一览</h2>
+        <p class="sec-desc" data-i18n="eco_desc">直接点击右侧链接，查看每款 App 的 YOYI 后台截图、手机实拍步骤图与操作动图。</p>
+
+        <div class="eco-table-wrap">
+          <table class="eco-table">
+            <thead>
+              <tr>
+                <th data-i18n="th_app">App / 设备</th>
+                <th data-i18n="th_proto">接入协议</th>
+                <th data-i18n="th_note">说明</th>
+                <th data-i18n="th_guide">教程</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="eco-app">xDrip+</td>
+                <td>REST API v1</td>
+                <td data-i18n="eco_xdrip_note">一键粘贴带密码地址，同时支持上传与跟随</td>
+                <td><a class="eco-link" href="./guides/#xdrip" data-i18n="eco_open">查看图文教程 →</a></td>
+              </tr>
+              <tr>
+                <td class="eco-app">AndroidAPS (AAPS)</td>
+                <td>API v3 + Socket.IO</td>
+                <td data-i18n="eco_aaps_note">完整支持 API v3 与实时双向推送，后台可一键生成令牌</td>
+                <td><a class="eco-link" href="./guides/#aaps" data-i18n="eco_open">查看图文教程 →</a></td>
+              </tr>
+              <tr>
+                <td class="eco-app">Loop (iOS)</td>
+                <td>API v1</td>
+                <td data-i18n="eco_loop_note">完整支持血糖、闭环预测、碳水/大剂量与临时覆盖</td>
+                <td><a class="eco-link" href="./guides/#loop" data-i18n="eco_open">查看图文教程 →</a></td>
+              </tr>
+              <tr>
+                <td class="eco-app">Trio / iAPS (iOS)</td>
+                <td>API v1 + oref1</td>
+                <td data-i18n="eco_trio_note">完整支持 oref1 闭环同步与防双算查询过滤</td>
+                <td><a class="eco-link" href="./guides/#trio" data-i18n="eco_open">查看图文教程 →</a></td>
+              </tr>
+              <tr>
+                <td class="eco-app">LibreLinkUp / Dexcom Share</td>
+                <td>Cloud Sync</td>
+                <td data-i18n="eco_cloud_note">云端账号定时拉取（内测中）</td>
+                <td><span class="eco-beta" data-i18n="eco_beta">内测中</span></td>
+              </tr>
+              <tr>
+                <td class="eco-app" data-i18n="gt_standard">欧态 / 硅基 / 其他</td>
+                <td>URL + API Key</td>
+                <td data-i18n="eco_std_note">标准主站地址 + API_SECRET 即可直连（不要加 /api/v1/）</td>
+                <td><a class="eco-link" href="./guides/#standard" data-i18n="eco_open">查看图文教程 →</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Story & Gratitude to Nightscout -->
+    <section class="sec">
+      <div class="wrap">
+        <div class="story-box">
+          <h2 class="sec-title" data-i18n="story_title">为什么做 YOYI？</h2>
+          <p data-i18n="story_p1">和糖尿病共处本身就需要倾注太多精力，不该再花时间去为云服务器、数据库续费和繁琐运维操心。</p>
+          <p data-i18n="story_p2">我们致力于打造一款易用、稳定、免费且功能强大的开源云端 CGM 软件。</p>
+          <p data-i18n="story_p3">作为 Nightscout 的长期受益者，由衷感谢 Nightscout 开源社区的前辈们，并致以最诚挚的敬意。Nightscout 奠定了整个开源控糖生态的通用协议标准，多年间造福了无数糖友。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-inner">
+        <div class="brand" aria-hidden="true">
+          <svg class="brand-mark" width="16" height="20" viewBox="11 9 42 50" fill="none">
+            <circle class="brand-dot" cx="32" cy="18.5" r="7.6" />
+            <path class="brand-arc" d="M16 18.5 A16 16 0 0 0 48 18.5 M32 34.5 V52.5" stroke-width="8.2" stroke-linecap="round"/>
+          </svg>
+          <svg class="brand-wordmark" width="52" height="15" viewBox="4 4 132 37" fill="none">
+            <path class="brand-arc" d="M8 8.8 A12.5 12.5 0 0 0 33 8.8 M20.5 21.3 V36.2" stroke-width="6.8" stroke-linecap="round"/>
+            <circle class="brand-arc" cx="62" cy="22.5" r="13.7" stroke-width="6.8"/>
+            <path class="brand-arc" d="M91 8.8 A12.5 12.5 0 0 0 116 8.8 M103.5 21.3 V36.2" stroke-width="6.8" stroke-linecap="round"/>
+            <circle class="brand-dot" cx="131.3" cy="9.1" r="3.7"/>
+            <path class="brand-arc" d="M131.3 20.3 V36.2" stroke-width="6.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="foot-links">
+          <a data-href="installUrl" href="https://install.hiyoyi.com" target="_blank" rel="noopener noreferrer" data-i18n="cta_install">约 10 秒免费部署</a>
+          <a data-href="demoUrl" href="https://demo.hiyoyi.com" target="_blank" rel="noopener noreferrer" data-i18n="nav_demo">在线演示</a>
+          <a href="./guides/" data-i18n="nav_guides">连接教程</a>
+          <a href="./privacy/" data-i18n="nav_privacy">隐私与安全</a>
+          <a data-href="repoUrl" href="https://github.com/sid-luo/yoyi" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a data-href="xUrl" href="https://x.com/Sid_Luo" target="_blank" rel="noopener noreferrer">X (@Sid_Luo)</a>
+          <span data-i18n="foot_license">AGPL-3.0 开源许可</span>
+        </div>
+      </div>
+      <p class="foot-note" data-i18n="foot_disclaimer">YOYI 为个人开发的独立开源项目，并非 Nightscout 官方发布，未获任何国家或地区医疗器械认证，无法提供医疗建议且不具备注射胰岛素能力，请始终保留独立测糖方式。</p>
+    </div>
+  </footer>
+
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Image preview">
+    <img id="lightboxImg" src="" alt="" />
+  </div>
+
+  <script src="./site-config.js?v=20261218a"></script>
+  <script src="./app.js?v=20261218b" defer></script>
+</body>
+</html>

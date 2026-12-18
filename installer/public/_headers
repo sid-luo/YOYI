@@ -1,0 +1,26 @@
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+
+/
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/upgrade
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/upgrade/
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/upgrade/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/releases/current/*
+  Cache-Control: public, max-age=300

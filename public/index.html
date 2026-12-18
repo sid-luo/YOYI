@@ -1,0 +1,1114 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="midnight">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta id="themeColorMeta" name="theme-color" content="#111317" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="YOYI" />
+  <title>YOYI</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261215f" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261215f" />
+  <link rel="manifest" href="/manifest.webmanifest?v=20261216m" />
+  <link rel="stylesheet" href="/app.css?v=20261218m" />
+</head>
+<body class="is-dashboard">
+  <header id="lsTopbar" class="topbar">
+    <div id="lsTopbarInner" class="topbar-inner tabs-hidden">
+      <a id="brandHomeLink" class="brand" href="#dashboard" title="YOYI" aria-label="YOYI">
+        <svg class="brand-mark" width="18" height="23" viewBox="11 9 42 50" fill="none" aria-hidden="true">
+          <circle id="wsDot" class="brand-dot dot-idle" cx="32" cy="18.5" r="7.6" />
+          <path class="brand-arc" d="M16 18.5 A16 16 0 0 0 48 18.5 M32 34.5 V52.5" stroke-width="8.2" stroke-linecap="round"/>
+        </svg>
+        <svg id="brandWordmarkSvg" class="brand-wordmark-svg" width="57" height="16" viewBox="4 4 132 37" fill="none" role="img" aria-label="YOYI">
+          <path class="brand-wordmark-stroke" d="M8 8.8 A12.5 12.5 0 0 0 33 8.8 M20.5 21.3 V36.2" stroke-width="6.8" stroke-linecap="round"/>
+          <circle class="brand-wordmark-stroke" cx="62" cy="22.5" r="13.7" stroke-width="6.8"/>
+          <path class="brand-wordmark-stroke" d="M91 8.8 A12.5 12.5 0 0 0 116 8.8 M103.5 21.3 V36.2" stroke-width="6.8" stroke-linecap="round"/>
+          <circle class="brand-wordmark-dot" cx="131.3" cy="9.1" r="3.7"/>
+          <path class="brand-wordmark-stroke" d="M131.3 20.3 V36.2" stroke-width="6.8" stroke-linecap="round"/>
+        </svg>
+        <strong id="siteTitle" class="brand-wordmark hidden">YOYI</strong>
+      </a>
+
+      <nav id="lsTabs" class="tabs hidden" role="tablist">
+        <button class="tab active" data-tab="dashboard" type="button" data-i18n="tab_dashboard">监测</button>
+        <button class="tab" data-tab="careportal" type="button" data-i18n="tab_careportal">记录</button>
+        <button class="tab" data-tab="reports" type="button" data-i18n="tab_reports">报表</button>
+        <button class="tab" data-tab="settings" type="button" data-i18n="tab_settings">设置</button>
+      </nav>
+
+      <div class="toolbar">
+        <div class="theme-picker" id="themePicker">
+          <button id="btnTheme" class="icon-trigger" type="button" aria-haspopup="true" aria-expanded="false" data-i18n-title="display_title" title="显示与外观">
+            <span id="themeTriggerSwatch" class="theme-swatch sw-white"></span>
+            <span id="themeTriggerLabel" data-i18n="display_btn">显示</span>
+          </button>
+          <div id="themeMenu" class="theme-menu hidden" role="menu">
+            <div class="menu-section">
+              <div class="menu-title" data-i18n="menu_metrics">主屏显示项</div>
+              <div id="metricToggles" class="metric-toggle-grid">
+                <label class="m-toggle"><input type="checkbox" data-metric="clock" /><span data-i18n="m_clock">时钟</span></label>
+                <label class="m-toggle"><input type="checkbox" data-metric="tir" /><span data-i18n="m_tir">24h 达标率</span></label>
+                <label class="m-toggle"><input type="checkbox" data-metric="iob" /><span>IOB</span></label>
+                <label class="m-toggle"><input type="checkbox" data-metric="cob" /><span>COB</span></label>
+                <label class="m-toggle"><input type="checkbox" data-metric="aps" /><span data-i18n="m_aps">闭环状态</span></label>
+                <label class="m-toggle"><input type="checkbox" data-metric="pump" /><span data-i18n="m_pump">泵余量</span></label>
+                <label class="m-toggle"><input type="checkbox" data-metric="events" /><span data-i18n="m_events">事件标记</span></label>
+                <label class="m-toggle"><input type="checkbox" data-metric="alerts" /><span data-i18n="m_alerts">提醒横幅</span></label>
+                <label class="m-toggle m-toggle-span"><input type="checkbox" data-metric="bat" /><span class="m-toggle-text"><span data-i18n="pill_bat">手机电量</span><span class="m-toggle-hint" data-i18n="m_bat_hint">(仅 xDrip+ 及闭环软件)</span></span></label>
+              </div>
+            </div>
+
+            <div class="menu-divider"></div>
+
+            <div class="menu-section">
+              <div class="menu-title" data-i18n="menu_theme">外观主题</div>
+              <div class="theme-grid">
+                <button class="theme-opt" type="button" data-theme-pick="midnight">
+                  <span class="theme-swatch sw-midnight"></span><span data-i18n="theme_midnight">深岩</span>
+                </button>
+                <button class="theme-opt" type="button" data-theme-pick="obsidian">
+                  <span class="theme-swatch sw-obsidian"></span><span data-i18n="theme_obsidian">纯黑</span>
+                </button>
+                <button class="theme-opt" type="button" data-theme-pick="warm">
+                  <span class="theme-swatch sw-warm"></span><span data-i18n="theme_warm">电子纸</span>
+                </button>
+                <button class="theme-opt" type="button" data-theme-pick="white">
+                  <span class="theme-swatch sw-white"></span><span data-i18n="theme_white">纸白</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="menu-divider"></div>
+
+            <div class="menu-row-actions">
+              <button id="btnUnit" class="menu-mini-btn" type="button" title="mg/dL ↔ mmol/L">mmol/L</button>
+              <select id="selLang" class="menu-lang-select" data-i18n-aria="lang_label" aria-label="语言">
+                <option value="zh-CN">简体中文</option>
+                <option value="zh-TW">繁體中文</option>
+                <option value="en">English</option>
+                <option value="ja">日本語</option>
+                <option value="ko">한국어</option>
+                <option value="de">Deutsch</option>
+                <option value="fr">Français</option>
+                <option value="es">Español</option>
+                <option value="pt-BR">Português</option>
+                <option value="ru">Русский</option>
+              </select>
+            </div>
+
+            <div class="menu-divider"></div>
+
+            <div class="menu-ext-links" aria-label="YOYI links">
+              <a class="menu-ext-link" href="https://hiyoyi.com" target="_blank" rel="noopener noreferrer" title="YOYI (hiyoyi.com)" aria-label="YOYI (hiyoyi.com)">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5a14.5 14.5 0 0 1 0 19"/><path d="M12 2.5a14.5 14.5 0 0 0 0 19"/></svg>
+              </a>
+              <a class="menu-ext-link" href="https://github.com/sid-luo/yoyi" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+              </a>
+              <a class="menu-ext-link" href="https://x.com/Sid_Luo" target="_blank" rel="noopener noreferrer" title="X (@Sid_Luo)" aria-label="X (@Sid_Luo)">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l11.733 16h4.267l-11.733-16z"/><path d="M4 20l6.768-6.768m2.46-2.46l6.772-6.772"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+        <button id="btnAuth" class="icon-trigger chip-auth" type="button"><span class="auth-dot"></span><span data-i18n="auth_btn">解锁</span></button>
+      </div>
+    </div>
+  </header>
+
+  <div id="alertBanner" class="alert-banner hidden">
+    <div class="alert-banner-text">
+      <strong id="alertTitle"></strong>
+      <span id="alertMsg"></span>
+    </div>
+    <div class="alert-banner-actions">
+      <button id="btnAckAlert" class="btn btn-sm" type="button" data-i18n="snooze_30m">暂隐 30 分钟</button>
+      <button id="btnMuteBannerForever" class="btn btn-sm btn-alert-ghost" type="button" data-i18n="alert_never_here">本机永不提醒</button>
+    </div>
+  </div>
+
+  <main id="lsMain" class="container is-dashboard">
+    <!-- Private Mode Gate (shown only when site is private and visitor has no token/admin auth) -->
+    <section id="privateGateBanner" class="private-gate hidden">
+      <div class="private-gate-text">
+        <strong data-i18n="private_gate_title">此站点已开启私密保护</strong>
+        <span data-i18n="private_gate_desc">陌生人无法直接查看血糖数据。请打开管理员分享的专属链接，或点击右侧解锁。</span>
+      </div>
+      <button id="btnPrivateUnlock" class="btn btn-primary btn-sm" type="button" data-i18n="st_unlock_now">立即解锁</button>
+    </section>
+
+    <!-- Monumental Desk Display Hero (~2/3 height: Live Clock + Giant BG & Direction Dial + Optional Micro-Strip) -->
+    <section id="lsHero" class="hero-stage">
+      <div id="heroMain" class="hero-main">
+        <div id="heroClockBlock" class="hero-clock-block">
+          <div id="heroClock" class="hero-clock">--:--</div>
+          <div class="hero-clock-sub">
+            <span id="heroDate" class="hero-date">--</span>
+            <span class="meta-sep">·</span>
+            <span id="bgTimeago" class="meta-timeago">--</span>
+          </div>
+        </div>
+
+        <div class="hero-bg-block">
+          <div class="bg-readout">
+            <span id="bgValue" class="bg-number">--.-</span>
+            <div class="bg-side-col">
+              <div id="bgDirBadge" class="bg-dir-badge" aria-label="Trend">
+                <span id="bgArrow" class="bg-arrow"></span>
+              </div>
+              <div class="bg-delta-line">
+                <span id="bgDelta" class="meta-delta">--</span>
+                <span id="bgUnitLabel" class="meta-unit">mmol/L</span>
+              </div>
+              <div class="bg-compact-sub">
+                <span id="bgTimeagoCompact" class="meta-timeago">--</span>
+                <span class="meta-sep">·</span>
+                <span id="bgClock" class="meta-clock"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="pillsStripWrap" class="pills-strip-wrap">
+        <div id="pillsBar" class="pills-bar">
+          <div class="pill hidden" id="pillTirWrap" data-pill-key="tir"><span class="pill-k" data-i18n="m_tir_short">24h 达标率</span><strong id="pillTir">--</strong></div>
+          <div class="pill" data-pill-key="iob"><span class="pill-k">IOB</span><strong id="pillIob">--</strong></div>
+          <div class="pill" data-pill-key="cob"><span class="pill-k">COB</span><strong id="pillCob">--</strong></div>
+          <div class="pill hidden" id="pillApsWrap" data-pill-key="aps"><span class="pill-k" data-i18n="m_aps_short">闭环</span><strong id="pillAps">--</strong></div>
+          <div class="pill hidden" id="pillPumpWrap" data-pill-key="pump"><span class="pill-k" data-i18n="m_pump_short">泵</span><strong id="pillPump">--</strong></div>
+          <div class="pill" data-pill-key="bat"><span class="pill-k" data-i18n="pill_bat_short">电量</span><strong id="pillBat">--</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: Real-time Dashboard (Compact <= 1/3 Height Discrete-Dot CGM Strip + 48h Overview Brush) -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="chart-stage">
+        <div class="chart-toolbar">
+          <div class="chart-window-meta">
+            <span id="chartWindowLabel" class="chart-window-label">--</span>
+            <button id="btnJumpNow" class="jump-now-btn hidden" type="button" data-i18n="jump_now">回到现在 ▸</button>
+            <span id="compareLegend" class="compare-legend hidden" aria-hidden="true">
+              <span class="cmp-item"><i class="cmp-line cmp-d1"></i><span data-i18n="cmp_d1">昨日</span></span>
+              <span class="cmp-item"><i class="cmp-line cmp-d2"></i><span data-i18n="cmp_d2">前日</span></span>
+            </span>
+          </div>
+          <div class="chart-toolbar-right">
+            <button id="btnCompare3d" class="compare-toggle-btn" type="button" aria-pressed="false" data-i18n="compare_3d">3 日对比</button>
+            <div class="range-group" id="rangeGroup" role="group" aria-label="Time span">
+              <button class="range-btn active" data-hours="3" type="button">3h</button>
+              <button class="range-btn" data-hours="6" type="button">6h</button>
+              <button class="range-btn" data-hours="12" type="button">12h</button>
+              <button class="range-btn" data-hours="24" type="button">24h</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="bgChart"></canvas>
+          <div id="chartTooltip" class="chart-tooltip hidden"></div>
+        </div>
+        <div class="brush-wrap" id="bgBrushWrap" data-i18n-title="brush_title" title="拖动或点击快速定位 48 小时历史">
+          <canvas id="bgBrush"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Careportal Quick Log -->
+    <section id="tab-careportal" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2 data-i18n="log_title">记录治疗与事件</h2>
+        </div>
+
+        <div class="care-mode-bar" id="careQuickTypes" role="group">
+          <button type="button" class="care-mode-btn active" data-care-type="Carb Correction" data-i18n="care_btn_carbs">记录碳水</button>
+          <button type="button" class="care-mode-btn" data-care-type="Correction Bolus" data-i18n="care_btn_bolus">记录注射</button>
+          <button type="button" class="care-mode-btn" data-care-type="Meal Bolus" data-i18n="care_btn_meal">正餐碳水记录</button>
+          <button type="button" class="care-mode-btn" data-care-type="BG Check" data-i18n="care_btn_bg">指血记录</button>
+          <button type="button" class="care-mode-btn" data-care-type="Note" data-i18n="care_btn_note">备注</button>
+          <span class="tip-wrap">
+            <button type="button" class="tip-btn" data-i18n-aria="tip_aria" aria-label="查看功能说明"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="6" x2="12" y2="13"/><circle cx="12" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg></button>
+            <div class="tip-pop tip-pop-care" role="tooltip">
+              <ul class="care-tip-list" id="careTipList">
+                <li class="care-tip-item active" data-care-tip="Carb Correction"><strong data-i18n="care_btn_carbs">记录碳水</strong><span data-i18n="care_tip_carbs">用于非正餐碳水，如低糖补糖、零食、水果或加餐等。</span></li>
+                <li class="care-tip-item" data-care-tip="Correction Bolus"><strong data-i18n="care_btn_bolus">记录注射</strong><span data-i18n="care_tip_bolus">仅用于记账单次追加或校正胰岛素，不会遥控泵或直接打针。</span></li>
+                <li class="care-tip-item" data-care-tip="Meal Bolus"><strong data-i18n="care_btn_meal">正餐碳水记录</strong><span data-i18n="care_tip_meal">同时记下一顿正餐的碳水与餐前胰岛素，方便复盘餐后血糖走势。</span></li>
+                <li class="care-tip-item" data-care-tip="BG Check"><strong data-i18n="care_btn_bg">指血记录</strong><span data-i18n="care_tip_bg">记录血糖仪指尖血读数，方便对照 CGM 探头准确度。</span></li>
+                <li class="care-tip-item" data-care-tip="Note"><strong data-i18n="care_btn_note">备注</strong><span data-i18n="care_tip_note">记录运动、生病、换探头或换管路等影响血糖的日常事件。</span></li>
+              </ul>
+            </div>
+          </span>
+        </div>
+
+        <form id="treatmentForm" class="form-grid" novalidate>
+          <label id="wrapCarbs">
+            <span data-i18n="carbs_g">碳水 (g)</span>
+            <input id="trCarbs" type="number" step="1" min="0" max="300" data-i18n-placeholder="ph_carbs" placeholder="例如：30" />
+            <div class="care-quick-row">
+              <button type="button" class="chip care-preset" data-target="trCarbs" data-val="10">10g</button>
+              <button type="button" class="chip care-preset" data-target="trCarbs" data-val="15">15g</button>
+              <button type="button" class="chip care-preset" data-target="trCarbs" data-val="30">30g</button>
+              <button type="button" class="chip care-preset" data-target="trCarbs" data-val="50">50g</button>
+            </div>
+          </label>
+
+          <label id="wrapInsulin" class="hidden">
+            <span data-i18n="insulin_u">胰岛素 (U)</span>
+            <input id="trInsulin" type="number" step="0.05" min="0" max="50" data-i18n-placeholder="ph_insulin" placeholder="例如：2.0" />
+            <div class="care-quick-row">
+              <button type="button" class="chip care-preset" data-target="trInsulin" data-val="0.5">0.5U</button>
+              <button type="button" class="chip care-preset" data-target="trInsulin" data-val="1">1U</button>
+              <button type="button" class="chip care-preset" data-target="trInsulin" data-val="2">2U</button>
+              <button type="button" class="chip care-preset" data-target="trInsulin" data-val="4">4U</button>
+            </div>
+          </label>
+
+          <label id="wrapBgCheck" class="hidden">
+            <span id="bgCheckLabel">指血值 (mmol/L)</span>
+            <input id="trGlucose" type="number" step="0.1" min="1.0" max="33.3" placeholder="6.5" />
+          </label>
+
+          <label class="span-2">
+            <span id="trTimeLabel" data-i18n="care_time_label">发生时间</span>
+            <div class="care-quick-row" id="trTimePills">
+              <button type="button" class="chip active" data-time-offset="0" data-i18n="time_now">现在</button>
+              <button type="button" class="chip" data-time-offset="10" data-i18n="time_10m_ago">10分钟前</button>
+              <button type="button" class="chip" data-time-offset="30" data-i18n="time_30m_ago">30分钟前</button>
+              <button type="button" class="chip" data-time-offset="custom" data-i18n="time_custom">指定时间</button>
+            </div>
+            <input id="trCustomTime" class="hidden" type="datetime-local" style="margin-top:.4rem;max-width:260px;" />
+          </label>
+
+          <label class="span-2">
+            <span data-i18n="notes">备注</span>
+            <input id="trNotes" type="text" data-i18n-placeholder="ph_notes" placeholder="例如：午餐米饭、运动前加餐..." />
+          </label>
+
+          <div class="span-2 form-actions">
+            <button class="btn btn-primary" type="submit" data-i18n="submit_log">保存记录</button>
+            <span id="trStatus" class="status-msg"></span>
+            <button id="btnUndoTr" class="chip hidden" type="button" data-i18n="undo_saved">撤销</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="app-disclaimer app-disclaimer-settings" role="note">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <p><strong data-i18n="app_disc_label">非医疗器械免责声明：</strong><span data-i18n="app_disc_body">YOYI 为个人开发的开源软件，开发者不具备任何医疗及相关专业资质，本软件亦未在任何国家或地区申请或获得医疗器械认证，无法提供任何医疗建议、诊断或治疗手段。若你正在使用闭环系统，在本软件中录入碳水、临时目标等记录可能会同步并影响闭环软件的判断——这属于闭环软件自身行为，本软件不具备控制胰岛素泵或直接注射胰岛素的能力。</span></p>
+      </div>
+      <div class="app-sub-footer">
+        <div class="app-sub-meta">
+          <strong>YOYI</strong>
+          <span class="about-sep" aria-hidden="true">·</span>
+          <span class="app-sub-ver" data-app-ver>v20261217</span>
+          <span class="about-sep" aria-hidden="true">·</span>
+          <span>AGPL-3.0</span>
+        </div>
+        <nav class="app-sub-links" aria-label="YOYI links">
+          <a href="https://hiyoyi.com" target="_blank" rel="noopener noreferrer" title="YOYI (hiyoyi.com)" aria-label="YOYI (hiyoyi.com)">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5a14.5 14.5 0 0 1 0 19"/><path d="M12 2.5a14.5 14.5 0 0 0 0 19"/></svg>
+          </a>
+          <a href="https://github.com/sid-luo/yoyi" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+          </a>
+          <a href="https://x.com/Sid_Luo" target="_blank" rel="noopener noreferrer" title="X (@Sid_Luo)" aria-label="X (@Sid_Luo)">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l11.733 16h4.267l-11.733-16z"/><path d="M4 20l6.768-6.768m2.46-2.46l6.772-6.772"/></svg>
+          </a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- TAB 3: Clinical Reports (TIR / GMI / AGP) -->
+    <section id="tab-reports" class="tab-panel">
+      <div class="card">
+        <div class="card-head report-head">
+          <h2 data-i18n="report_title">控糖统计报表（ATTD 标准）</h2>
+          <div class="report-head-controls">
+            <div class="range-seg" id="reportUnitGroup" role="group" aria-label="Glucose units">
+              <button class="seg-btn report-unit-btn active" data-unit="mmol" type="button">mmol/L</button>
+              <button class="seg-btn report-unit-btn" data-unit="mgdl" type="button">mg/dL</button>
+            </div>
+            <div class="range-seg" id="reportDaysGroup" role="group">
+              <button class="seg-btn report-days-btn" data-days="7" type="button">7d</button>
+              <button class="seg-btn report-days-btn active" data-days="14" type="button">14d</button>
+              <button class="seg-btn report-days-btn" data-days="30" type="button">30d</button>
+              <button class="seg-btn report-days-btn" data-days="90" type="button">90d</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-export-bar" id="reportExportBar">
+          <div class="export-range-wrap">
+            <span class="export-range-lbl" data-i18n="export_range">导出范围</span>
+            <input id="exportStartDate" class="date-pill" type="date" aria-label="Start date" />
+            <span class="export-range-sep" aria-hidden="true">–</span>
+            <input id="exportEndDate" class="date-pill" type="date" aria-label="End date" />
+          </div>
+          <div class="export-actions">
+            <span id="reportExportStatus" class="status-msg export-status" role="status" aria-live="polite"></span>
+            <button id="btnExportPdf" class="chip export-btn export-btn-pdf" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+              <span data-i18n="export_pdf">导出 PDF</span>
+            </button>
+            <button id="btnExportCsv" class="chip export-btn" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-i18n="export_csv">导出 CSV</span>
+            </button>
+            <button id="btnExportJson" class="chip export-btn" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-i18n="export_json">备份 JSON</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><span class="kpi-k" data-i18n="kpi_tir">达标率 (TIR)</span><strong id="kpiTir">--%</strong><small data-i18n="kpi_tir_target">目标 ≥ 70%</small></div>
+          <div class="kpi"><span class="kpi-k" data-i18n="kpi_mean">平均血糖</span><strong id="kpiMean">--</strong><small id="kpiSd">SD --</small></div>
+          <div class="kpi"><span class="kpi-k" data-i18n="kpi_gmi">GMI (估算糖化)</span><strong id="kpiGmi">--%</strong><small data-i18n="kpi_gmi_sub">ATTD 公式</small></div>
+          <div class="kpi"><span class="kpi-k" data-i18n="kpi_cv">波动系数 (CV)</span><strong id="kpiCv">--%</strong><small id="kpiActive">CGM --%</small></div>
+        </div>
+
+        <div class="tir-bar-wrap">
+          <div class="tir-bar" id="tirBar"></div>
+          <div class="tir-legend" id="tirLegend"></div>
+        </div>
+
+        <h3 class="sub-title" data-i18n="agp_title">24 小时动态葡萄糖图谱 (AGP：5%-95% / 25%-75% / 中位数)</h3>
+        <div class="chart-wrap chart-wrap-sm">
+          <canvas id="agpChart"></canvas>
+        </div>
+
+        <h3 class="sub-title" data-i18n="daily_table">每日汇总</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="col_date">日期</th>
+                <th data-i18n="col_mean">平均</th>
+                <th>TIR</th>
+                <th data-i18n="col_low_high">低 / 高</th>
+                <th data-i18n="col_carbs_ins">碳水 / 胰岛素</th>
+              </tr>
+            </thead>
+            <tbody id="dailyTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="app-disclaimer" role="note">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <p><strong data-i18n="app_disc_label">非医疗器械免责声明：</strong><span data-i18n="app_disc_body">YOYI 为个人开发的开源软件，开发者不具备任何医疗及相关专业资质，本软件亦未在任何国家或地区申请或获得医疗器械认证，无法提供任何医疗建议、诊断或治疗手段。若你正在使用闭环系统，在本软件中录入碳水、临时目标等记录可能会同步并影响闭环软件的判断——这属于闭环软件自身行为，本软件不具备控制胰岛素泵或直接注射胰岛素的能力。</span></p>
+        </div>
+        <div class="app-sub-footer">
+          <div class="app-sub-meta">
+            <strong>YOYI</strong>
+            <span class="about-sep" aria-hidden="true">·</span>
+            <span class="app-sub-ver" data-app-ver>v20261217</span>
+            <span class="about-sep" aria-hidden="true">·</span>
+            <span>AGPL-3.0</span>
+          </div>
+          <nav class="app-sub-links" aria-label="YOYI links">
+            <a href="https://hiyoyi.com" target="_blank" rel="noopener noreferrer" title="YOYI (hiyoyi.com)" aria-label="YOYI (hiyoyi.com)">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5a14.5 14.5 0 0 1 0 19"/><path d="M12 2.5a14.5 14.5 0 0 0 0 19"/></svg>
+            </a>
+            <a href="https://github.com/sid-luo/yoyi" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+            </a>
+            <a href="https://x.com/Sid_Luo" target="_blank" rel="noopener noreferrer" title="X (@Sid_Luo)" aria-label="X (@Sid_Luo)">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l11.733 16h4.267l-11.733-16z"/><path d="M4 20l6.768-6.768m2.46-2.46l6.772-6.772"/></svg>
+            </a>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Redesigned Settings Center (Desktop Left-Dir + Mobile iOS Drill-in) -->
+    <section id="tab-settings" class="tab-panel">
+      <!-- Read-only notice banner when locked -->
+      <div id="stAuthBar" class="st-auth-bar hidden">
+        <span><strong data-i18n="st_locked_title">只读模式</strong> · <span data-i18n="st_locked_desc">可直接查看连接地址；修改设置请先解锁管理员密钥</span></span>
+        <button id="btnStUnlock" class="btn btn-primary btn-sm" type="button" data-i18n="st_unlock_now">立即解锁</button>
+      </div>
+
+      <div id="stShell" class="st-shell">
+        <!-- Desktop Left Directory / Mobile iOS Grouped List -->
+        <aside class="st-sidebar" aria-label="Settings Navigation">
+          <div>
+            <div class="st-nav-group-title" data-i18n="st_grp_core">连接与提醒</div>
+            <div class="st-nav-list">
+              <button class="st-nav-item active" type="button" data-st-sec="source">
+                <span class="st-nav-left">
+                  <span class="st-nav-ico" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                  </span>
+                  <span class="st-nav-text">
+                    <span class="st-nav-title" data-i18n="st_nav_source">血糖数据源</span>
+                    <span class="st-nav-sub" data-i18n="st_nav_source_sub">硅基、欧态、xDrip+、闭环与云同步</span>
+                  </span>
+                </span>
+                <span class="st-nav-right">
+                  <span id="stBadgeSource" class="st-badge">--</span>
+                  <span class="st-chevron">›</span>
+                </span>
+              </button>
+
+              <button class="st-nav-item" type="button" data-st-sec="alerts">
+                <span class="st-nav-left">
+                  <span class="st-nav-ico" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  </span>
+                  <span class="st-nav-text">
+                    <span class="st-nav-title" data-i18n="st_nav_alerts">提醒与通知</span>
+                    <span class="st-nav-sub" data-i18n="st_nav_alerts_sub">高低糖阈值与通知渠道</span>
+                  </span>
+                </span>
+                <span class="st-nav-right">
+                  <span id="stBadgeAlerts" class="st-badge">--</span>
+                  <span class="st-chevron">›</span>
+                </span>
+              </button>
+
+              <button class="st-nav-item" type="button" data-st-sec="share">
+                <span class="st-nav-left">
+                  <span class="st-nav-ico" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  </span>
+                  <span class="st-nav-text">
+                    <span class="st-nav-title" data-i18n="st_nav_share">隐私与分享</span>
+                    <span class="st-nav-sub" data-i18n="st_nav_share_sub">访问权限与家人链接</span>
+                  </span>
+                </span>
+                <span class="st-nav-right">
+                  <span id="stBadgeShare" class="st-badge">--</span>
+                  <span class="st-chevron">›</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="st-nav-group-title" data-i18n="st_grp_sys">数据与系统</div>
+            <div class="st-nav-list">
+              <button class="st-nav-item" type="button" data-st-sec="migrate">
+                <span class="st-nav-left">
+                  <span class="st-nav-ico" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  </span>
+                  <span class="st-nav-text">
+                    <span class="st-nav-title" data-i18n="st_nav_migrate">数据迁移</span>
+                    <span class="st-nav-sub" data-i18n="st_nav_migrate_sub">从旧 Nightscout 导入历史</span>
+                  </span>
+                </span>
+                <span class="st-nav-right">
+                  <span class="st-badge" data-i18n="st_badge_tool">导入</span>
+                  <span class="st-chevron">›</span>
+                </span>
+              </button>
+
+              <button class="st-nav-item" type="button" data-st-sec="quota">
+                <span class="st-nav-left">
+                  <span class="st-nav-ico" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+                  </span>
+                  <span class="st-nav-text">
+                    <span class="st-nav-title" data-i18n="st_nav_quota">用量与存储</span>
+                    <span class="st-nav-sub" data-i18n="st_nav_quota_sub">Cloudflare 额度与自动清理</span>
+                  </span>
+                </span>
+                <span class="st-nav-right">
+                  <span id="stBadgeQuota" class="st-badge">--</span>
+                  <span class="st-chevron">›</span>
+                </span>
+              </button>
+
+              <button class="st-nav-item" type="button" data-st-sec="about">
+                <span class="st-nav-left">
+                  <span class="st-nav-ico" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                  </span>
+                  <span class="st-nav-text">
+                    <span class="st-nav-title" data-i18n="st_nav_about">版本与更新</span>
+                    <span class="st-nav-sub" data-i18n="st_nav_about_sub">检查最新版与无损升级</span>
+                  </span>
+                </span>
+                <span class="st-nav-right">
+                  <span id="stBadgeVersion" class="st-badge">--</span>
+                  <span class="st-chevron">›</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Focused Right Panel (Desktop) / Drill-in Detail View (Mobile) -->
+        <div class="st-main">
+          <div class="st-mobile-back">
+            <button id="btnStMobileBack" class="btn btn-sm" type="button" data-i18n="st_back_list">← 返回设置目录</button>
+            <strong id="stMobileTitle"></strong>
+          </div>
+
+          <!-- PANE 1: Data Source Picker -->
+          <div id="st-pane-source" class="st-pane active">
+            <div class="st-pane-head">
+              <div>
+                <h2 data-i18n="st_src_heading">连接血糖数据</h2>
+                <p class="st-pane-desc" data-i18n="st_src_desc">选择你使用的设备或 App，获取对应连接信息。</p>
+              </div>
+            </div>
+
+            <div class="st-app-grid" id="stSourcePicker">
+              <button class="st-app-card active" type="button" data-src="xdrip">
+                <span class="st-app-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
+                <span class="st-app-name" data-i18n="src_xdrip">xDrip+</span>
+                <span class="st-app-tag" data-i18n="src_xdrip_tag">一键粘贴地址</span>
+              </button>
+              <button class="st-app-card" type="button" data-src="aaps">
+                <span class="st-app-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+                <span class="st-app-name" data-i18n="src_aaps">AAPS 闭环</span>
+                <span class="st-app-tag" data-i18n="src_aaps_tag">NSClientV3 闭环</span>
+              </button>
+              <button class="st-app-card" type="button" data-src="loop">
+                <span class="st-app-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span>
+                <span class="st-app-name">Loop / Trio</span>
+                <span class="st-app-tag" data-i18n="src_loop_tag">含 iAPS · iPhone</span>
+              </button>
+              <button class="st-app-card" type="button" data-src="librelinkup">
+                <span class="st-app-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></span>
+                <span class="st-app-name" data-i18n="src_libre">雅培 LibreLinkUp</span>
+                <span class="st-app-tag" data-i18n="src_cloud_tag">内测阶段</span>
+              </button>
+              <button class="st-app-card" type="button" data-src="dexcom">
+                <span class="st-app-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l2.5 2.5L16 9"/></svg></span>
+                <span class="st-app-name">Dexcom Share</span>
+                <span class="st-app-tag" data-i18n="src_cloud_tag">内测阶段</span>
+              </button>
+              <button class="st-app-card" type="button" data-src="standard">
+                <span class="st-app-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+                <span class="st-app-name" data-i18n="src_std">硅基 / 欧态 / 其他</span>
+                <span class="st-app-tag" data-i18n="src_std_tag">URL + API Key</span>
+              </button>
+            </div>
+
+            <!-- Dynamic App Guide Card (for xDrip / AAPS / Loop) -->
+            <div id="stSrcGuideBlock" class="st-block"></div>
+
+            <!-- Dynamic Cloud Connector Form (only shown when LibreLinkUp or Dexcom is selected) -->
+            <div id="stSrcCloudBlock" class="st-block hidden">
+              <div class="st-block-head">
+                <strong id="stCloudTitle" class="st-block-title" data-i18n="conn_cloud_title">云端 CGM 同步（内测）</strong>
+                <button id="btnConnSync" class="chip" type="button" data-i18n="conn_sync_now">立即同步</button>
+              </div>
+              <p class="st-beta-note" data-i18n="conn_beta_notice">内测阶段：连接可用性暂不保证，建议优先通过手机 App（如 xDrip+）上传。</p>
+              <form id="connectorForm" class="form-grid">
+                <input id="connProvider" type="hidden" value="none" />
+                <label>
+                  <span data-i18n="conn_region">服务器区域</span>
+                  <select id="connRegion"></select>
+                </label>
+                <label>
+                  <span data-i18n="conn_enabled">后台自动同步</span>
+                  <select id="connEnabled">
+                    <option value="true" data-i18n="conn_on">启用（按间隔自动同步）</option>
+                    <option value="false" data-i18n="conn_off">停用（改由手机 App 上传）</option>
+                  </select>
+                </label>
+                <label>
+                  <span id="connUserLabel" data-i18n="conn_user">账号 / 邮箱</span>
+                  <input id="connUser" type="text" data-i18n-placeholder="conn_user_ph" placeholder="邮箱或用户名" autocomplete="username" />
+                </label>
+                <label>
+                  <span data-i18n="conn_pass">密码（留空保持不变）</span>
+                  <input id="connPass" type="password" placeholder="••••••••" autocomplete="new-password" />
+                </label>
+                <label>
+                  <span data-i18n="conn_interval">同步间隔（分钟）</span>
+                  <input id="connInterval" type="number" min="1" max="60" value="5" />
+                </label>
+                <div class="span-2 form-actions">
+                  <button class="btn btn-primary" type="submit" data-i18n="save_conn">保存云同步设置</button>
+                  <span id="connStatus" class="status-msg"></span>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- PANE 2: Alerts & 7-Channel Push -->
+          <div id="st-pane-alerts" class="st-pane">
+            <div class="st-pane-head">
+              <div>
+                <h2 data-i18n="st_alert_heading">提醒阈值与通知</h2>
+                <p class="st-pane-desc" data-i18n="st_alert_desc">按当前单位设置低高糖提醒阈值，并添加通知渠道。</p>
+              </div>
+            </div>
+
+            <form id="alertConfigForm" class="st-pane active" style="display:flex">
+              <!-- Step 0: Global Master Switch (Turning off collapses all alert config below) -->
+              <div class="st-block st-master-block" id="alertMasterBlock">
+                <div class="st-toggle-row st-toggle-row-master">
+                  <div class="st-toggle-copy">
+                    <strong data-i18n="cfg_alert_enabled">全站提醒总开关</strong>
+                    <small data-i18n="cfg_alert_enabled_desc">关闭后不再检测高低糖，也不会发送外部推送</small>
+                  </div>
+                  <div class="st-toggle-ctrl">
+                    <span id="alertMasterStatus" class="status-msg"></span>
+                    <label class="toggle-switch">
+                      <input id="cfgAlertEnabled" type="checkbox" checked />
+                      <span class="toggle-track" aria-hidden="true"></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div id="alertMasterBody" class="st-alert-body">
+                <!-- Step 1: Single Default Thresholds (empty input shows default gray placeholder) -->
+                <div class="st-block">
+                  <div class="st-block-head">
+                    <span class="st-block-title" id="stThresholdTitle">提醒阈值（mmol/L）</span>
+                  </div>
+
+                  <div class="st-threshold-grid">
+                    <div class="st-threshold-cell c-urg">
+                      <label for="cfgUrgLow" data-i18n="lbl_urg_low">极低 (&lt;)</label>
+                      <input id="cfgUrgLow" type="number" step="0.1" value="3.6" placeholder="3.6" />
+                    </div>
+                    <div class="st-threshold-cell c-warn">
+                      <label for="cfgLow" data-i18n="lbl_low">低 (&lt;)</label>
+                      <input id="cfgLow" type="number" step="0.1" value="4.4" placeholder="4.4" />
+                    </div>
+                    <div class="st-threshold-cell c-warn">
+                      <label for="cfgHigh" data-i18n="lbl_high">高 (&gt;)</label>
+                      <input id="cfgHigh" type="number" step="0.1" value="10" placeholder="10" />
+                    </div>
+                    <div class="st-threshold-cell c-urg">
+                      <label for="cfgUrgHigh" data-i18n="lbl_urg_high">极高 (&gt;)</label>
+                      <input id="cfgUrgHigh" type="number" step="0.1" value="15" placeholder="15" />
+                    </div>
+                  </div>
+                  <div class="st-inline-field">
+                    <label for="cfgCooldown" data-i18n="lbl_cooldown">重复提醒间隔 (分)</label>
+                    <input id="cfgCooldown" type="number" step="1" min="1" value="15" placeholder="15" />
+                  </div>
+                </div>
+
+                <!-- Step 2: Special Monitoring Toggles (Rapid + Stale, reveal input when enabled) -->
+                <div class="st-block">
+                  <div class="st-block-head">
+                    <span class="st-block-title" data-i18n="st_alert_switches">监测开关</span>
+                  </div>
+                  <div class="st-toggle-list">
+                    <div class="st-toggle-card">
+                      <div class="st-toggle-row">
+                        <div class="st-toggle-copy">
+                          <strong data-i18n="cfg_rapid_enabled">剧烈波动提醒</strong>
+                          <small data-i18n="cfg_rapid_enabled_desc">10 分钟内血糖涨跌达到设定值或出现双箭头 (⇈/⇊) 时提醒</small>
+                        </div>
+                        <label class="toggle-switch">
+                          <input id="cfgRapidEnabled" type="checkbox" checked />
+                          <span class="toggle-track" aria-hidden="true"></span>
+                        </label>
+                      </div>
+                      <div id="rapidThresholdRow" class="st-toggle-sub">
+                        <label for="cfgRapidDelta" id="lblRapidDelta">10 分钟波动阈值 (mmol/L)</label>
+                        <input id="cfgRapidDelta" type="number" step="0.1" min="0.3" value="1.5" placeholder="1.5" />
+                      </div>
+                    </div>
+
+                    <div class="st-toggle-card">
+                      <div class="st-toggle-row">
+                        <div class="st-toggle-copy">
+                          <strong data-i18n="cfg_stale_enabled">无数据提醒</strong>
+                          <small data-i18n="cfg_stale_enabled_desc">超过设定分钟未收到新血糖读数时提醒</small>
+                        </div>
+                        <label class="toggle-switch">
+                          <input id="cfgStaleEnabled" type="checkbox" checked />
+                          <span class="toggle-track" aria-hidden="true"></span>
+                        </label>
+                      </div>
+                      <div id="staleThresholdRow" class="st-toggle-sub">
+                        <label for="cfgStaleMin" data-i18n="lbl_stale_mins">超时分钟数 (分)</label>
+                        <input id="cfgStaleMin" type="number" step="1" min="5" value="15" placeholder="15" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Step 3: This-Device Web Alerts (Banner + Zero-Asset Web Audio Alarm) -->
+                <div class="st-block">
+                  <div class="st-block-head">
+                    <span class="st-block-title" data-i18n="st_local_alerts_title">本机网页提醒</span>
+                  </div>
+                  <div class="st-toggle-list">
+                    <div class="st-toggle-card">
+                      <div class="st-toggle-row">
+                        <div class="st-toggle-copy">
+                          <strong data-i18n="cfg_local_banner">本机提醒横幅</strong>
+                          <small data-i18n="cfg_local_banner_desc">仅控制当前设备屏幕顶部是否显示，适合桌面看板</small>
+                        </div>
+                        <label class="toggle-switch">
+                          <input id="cfgLocalBanner" type="checkbox" checked />
+                          <span class="toggle-track" aria-hidden="true"></span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div class="st-toggle-card">
+                      <div class="st-toggle-row">
+                        <div class="st-toggle-copy">
+                          <strong data-i18n="cfg_local_sound">本机报警提示音</strong>
+                          <small data-i18n="cfg_local_sound_desc">仅在当前设备开着网页时播放内置合成提示音，适合电脑、平板或床头机</small>
+                        </div>
+                        <label class="toggle-switch">
+                          <input id="cfgLocalSound" type="checkbox" />
+                          <span class="toggle-track" aria-hidden="true"></span>
+                        </label>
+                      </div>
+                      <div id="soundPickerPanel" class="st-sound-panel hidden">
+                        <div class="st-sound-chips" id="soundPresetGroup" role="group">
+                          <button type="button" class="st-sound-chip active" data-sound-preset="medical" data-i18n="sound_medical">医疗监护仪</button>
+                          <button type="button" class="st-sound-chip" data-sound-preset="classic" data-i18n="sound_classic">经典电子警报</button>
+                          <button type="button" class="st-sound-chip" data-sound-preset="soft" data-i18n="sound_soft">轻盈柔和</button>
+                        </div>
+                        <div class="st-sound-tests">
+                          <button id="btnTestSoundWarn" type="button" class="chip" data-i18n="sound_test_warn">试听普通</button>
+                          <button id="btnTestSoundUrgent" type="button" class="chip chip-urgent" data-i18n="sound_test_urgent">试听紧急</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Step 4: Dynamic Channel Picker -->
+                <div class="st-block">
+                  <div class="st-block-head">
+                    <span class="st-block-title" data-i18n="st_ch_heading">通知渠道</span>
+                    <div class="st-toggle-ctrl">
+                      <span id="channelTestStatus" class="status-msg"></span>
+                      <button id="btnTestPush" class="chip hidden" type="button" data-i18n="test_push">测试通知</button>
+                    </div>
+                  </div>
+
+                  <div id="channelList" class="list-stack"></div>
+
+                  <div class="st-ch-chips" id="stChannelChips">
+                    <button class="st-ch-chip active" type="button" data-ch="bark">Bark (iOS)</button>
+                    <button class="st-ch-chip" type="button" data-ch="wecom"><span data-i18n="ch_wecom">企业微信</span></button>
+                    <button class="st-ch-chip" type="button" data-ch="feishu"><span data-i18n="ch_feishu">飞书</span></button>
+                    <button class="st-ch-chip" type="button" data-ch="dingtalk"><span data-i18n="ch_dingtalk">钉钉</span></button>
+                    <button class="st-ch-chip" type="button" data-ch="telegram">Telegram</button>
+                    <button class="st-ch-chip" type="button" data-ch="pushover">Pushover</button>
+                    <button class="st-ch-chip" type="button" data-ch="webhook">Webhook</button>
+                  </div>
+
+                  <div class="st-ch-editor">
+                    <input id="chType" type="hidden" value="bark" />
+                    <div id="stChGuide" class="st-ch-guide"></div>
+                    <div class="st-ch-fields">
+                      <label>
+                        <span data-i18n="ch_name_lbl">备注名称</span>
+                        <input id="chName" type="text" data-i18n-placeholder="ch_name_ph" placeholder="如：我的 iPhone" />
+                      </label>
+                      <label id="chUrlWrap">
+                        <span id="chUrlLabel" data-i18n="ch_bark_url_lbl">Bark 推送链接</span>
+                        <input id="chUrl" type="text" data-i18n-placeholder="ch_bark_url_ph" placeholder="https://api.day.app/你的Key/" />
+                      </label>
+                      <label id="chTokenWrap" class="hidden">
+                        <span id="chTokenLabel">Bot / App Token</span>
+                        <input id="chToken" type="text" placeholder="Token" />
+                      </label>
+                      <label id="chChatIdWrap" class="hidden">
+                        <span id="chChatIdLabel">Chat ID / User Key</span>
+                        <input id="chChatId" type="text" placeholder="Chat ID" />
+                      </label>
+                    </div>
+                    <div class="form-actions">
+                      <button id="btnAddChannel" class="btn btn-sm" type="button" data-i18n="add_channel_btn">+ 添加渠道</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit" data-i18n="save_alerts">保存提醒设置</button>
+                  <span id="alertCfgStatus" class="status-msg"></span>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- PANE 3: Privacy & Family Share -->
+          <div id="st-pane-share" class="st-pane">
+            <div class="st-pane-head">
+              <div>
+                <h2 data-i18n="st_share_heading">隐私与分享</h2>
+                <p class="st-pane-desc" data-i18n="st_share_desc">管理站点访问权限，开启私密保护后可生成仅查看的家人分享链接。</p>
+              </div>
+            </div>
+
+            <div class="st-block">
+              <div class="st-block-head">
+                <span class="st-block-title" data-i18n="st_privacy_title">站点访问隐私</span>
+                <span id="privacyStatusMsg" class="status-msg"></span>
+              </div>
+              <div class="privacy-grid" id="privacyModeGroup" role="group">
+                <button type="button" class="privacy-opt" data-privacy="public">
+                  <strong data-i18n="privacy_public">公开只读</strong>
+                  <span data-i18n="privacy_public_desc">知道网址即可看血糖，不可修改任何设置</span>
+                </button>
+                <button type="button" class="privacy-opt" data-privacy="private">
+                  <strong data-i18n="privacy_private">私密保护</strong>
+                  <span data-i18n="privacy_private_desc">陌生人打不开，必须用下方家人链接或管理员密码</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="st-block hidden" id="familyShareBlock">
+              <div class="st-block-head">
+                <span class="st-block-title" data-i18n="st_family_title">家人只读链接</span>
+              </div>
+              <div class="inline-row">
+                <input id="familyShareName" type="text" data-i18n-placeholder="st_family_ph" placeholder="称呼，如：妈妈手机 / 爱人查看" />
+                <button id="btnQuickFamily" class="btn btn-primary btn-sm" type="button" data-i18n="st_family_btn">+ 生成链接</button>
+              </div>
+              <div id="familyShareList" class="list-stack"></div>
+            </div>
+
+            <details class="st-advanced" id="stAdvTokens">
+              <summary data-i18n="st_adv_tokens_summary">高级：自定义 API 权限令牌（admin / careportal / readable）</summary>
+              <div class="st-advanced-body">
+                <div class="inline-row">
+                  <input id="subjName" type="text" data-i18n-placeholder="st_subj_ph" placeholder="设备名，如 AAPS / 脚本" />
+                  <select id="subjRole">
+                    <option value="readable" data-i18n="role_readable">readable（仅只读 — 家人查看）</option>
+                    <option value="admin" data-i18n="role_admin">admin（完全读写 — AAPS / Loop）</option>
+                    <option value="careportal" data-i18n="role_careportal">careportal（仅记录治疗）</option>
+                  </select>
+                  <button id="btnCreateToken" class="btn btn-primary btn-sm" type="button" data-i18n="create_token">生成 Token</button>
+                </div>
+                <div id="tokenList" class="list-stack"></div>
+              </div>
+            </details>
+          </div>
+
+          <!-- PANE 4: 3-Step Old Nightscout Migration -->
+          <div id="st-pane-migrate" class="st-pane">
+            <div class="st-pane-head">
+              <div>
+                <h2 data-i18n="mig_title">从 Nightscout 导入历史数据</h2>
+                <p class="st-pane-desc" data-i18n="mig_hint">仅导入历史血糖、治疗记录与配置方案（自动跳过手机电量等无意义设备日志）；支持分批续传、重复自动跳过。</p>
+              </div>
+            </div>
+
+            <div class="st-mig-steps">
+              <div id="migStep1" class="st-mig-step active" data-i18n="mig_step1">1. 填写原站地址</div>
+              <div id="migStep2" class="st-mig-step" data-i18n="mig_step2">2. 测试连接</div>
+              <div id="migStep3" class="st-mig-step" data-i18n="mig_step3">3. 开始导入</div>
+            </div>
+
+            <div class="st-block">
+              <div class="form-grid">
+                <label class="span-2">
+                  <span data-i18n="mig_url">原 Nightscout 网址</span>
+                  <input id="migUrl" type="url" placeholder="https://nightscout.example.com" />
+                </label>
+                <label class="span-2">
+                  <span data-i18n="mig_secret">原站 API_SECRET</span>
+                  <input id="migSecret" type="password" data-i18n-placeholder="mig_secret_ph" placeholder="输入原 Nightscout 的 API_SECRET" />
+                </label>
+              </div>
+
+              <details class="st-advanced">
+                <summary data-i18n="mig_adv_cap">高级：单次导入上限（默认 15,000 条）</summary>
+                <div class="st-advanced-body">
+                  <label>
+                    <span class="hint" data-i18n="mig_cap">单次最多导入条数（上限 25,000 条，防止超出 Cloudflare 每日 10 万免费写行额度，次日可续传）</span>
+                    <input id="migMaxDocs" type="number" min="500" max="25000" step="500" value="15000" />
+                  </label>
+                </div>
+              </details>
+
+              <div class="form-actions">
+                <button id="btnMigProbe" class="btn" type="button" data-i18n="mig_probe">1. 测试连接</button>
+                <button id="btnMigStart" class="btn btn-primary" type="button" data-i18n="mig_start">2. 开始导入</button>
+                <button id="btnMigStop" class="btn btn-danger hidden" type="button" data-i18n="mig_stop">暂停</button>
+                <span id="migStatus" class="status-msg"></span>
+              </div>
+              <div id="migLog" class="list-stack"></div>
+            </div>
+          </div>
+
+          <!-- PANE 5: Cloudflare Free-tier Quota & Auto Maintenance -->
+          <div id="st-pane-quota" class="st-pane">
+            <div class="st-pane-head">
+              <div>
+                <h2 data-i18n="quota_title">Cloudflare 免费额度与存储</h2>
+                <p class="st-pane-desc" data-i18n="st_quota_desc">实时查看免费额度使用情况；设备状态日志会按下方设置自动清理，血糖与治疗记录永久保留。</p>
+              </div>
+              <button id="btnRefreshQuota" class="chip" type="button" data-i18n="refresh">刷新</button>
+            </div>
+
+            <div id="quotaVerdict" class="st-verdict">
+              <div>
+                <div id="quotaVerdictTitle" class="st-verdict-title" data-i18n="quota_loading">正在加载用量统计...</div>
+                <div id="quotaVerdictSub" class="st-verdict-sub"></div>
+              </div>
+              <span id="quotaVerdictPill" class="st-verdict-pill">--</span>
+            </div>
+
+            <div id="quotaCard">
+              <div id="quotaMeters" class="quota-meters"></div>
+              <div id="quotaMeta" class="quota-meta hint"></div>
+            </div>
+
+            <div class="st-block">
+              <div class="st-block-head">
+                <span class="st-block-title" data-i18n="quota_ret_title">设备状态日志保留</span>
+                <span id="retentionStatusMsg" class="status-msg"></span>
+              </div>
+              <div class="retention-grid" id="retentionOptGroup" role="group">
+                <button type="button" class="retention-opt" data-retention="30" data-i18n="ret_30d">30 天</button>
+                <button type="button" class="retention-opt" data-retention="90" data-i18n="ret_90d">90 天</button>
+                <button type="button" class="retention-opt" data-retention="180" data-i18n="ret_180d">180 天</button>
+                <button type="button" class="retention-opt" data-retention="365" data-i18n="ret_365d">365 天</button>
+                <button type="button" class="retention-opt" data-retention="0" data-i18n="ret_never">不清理</button>
+              </div>
+              <div id="retentionCalcBox" class="ret-calc" aria-live="polite">
+                <div class="ret-calc-head">
+                  <span id="retCalcHeadline" class="ret-calc-headline"></span>
+                  <strong id="retCalcPct" class="ret-calc-pct"></strong>
+                </div>
+                <div class="ret-calc-track"><div id="retCalcFill" class="ret-calc-fill"></div></div>
+                <div id="retCalcDetail" class="ret-calc-detail"></div>
+              </div>
+              <p class="hint" data-i18n="quota_ret_note">仅影响手机电量与闭环过程日志，你的历史血糖、饮食、注射与配置始终永久保留。</p>
+            </div>
+          </div>
+
+          <!-- PANE 6: Version & Upgrade -->
+          <div id="st-pane-about" class="st-pane">
+            <div class="st-pane-head">
+              <div>
+                <h2 data-i18n="about_title">版本与更新</h2>
+                <p class="st-pane-desc" data-i18n="about_desc">查看当前运行版本，检查并一键无损升级到官方最新版。</p>
+              </div>
+              <button id="btnCheckUpdate" class="chip" type="button" data-i18n="about_btn_check">检查更新</button>
+            </div>
+
+            <div class="st-block">
+              <div class="ver-grid">
+                <div class="ver-box">
+                  <span class="ver-label" data-i18n="about_cur_lbl">当前版本</span>
+                  <strong id="aboutCurrentVer" class="ver-val">--</strong>
+                </div>
+                <div class="ver-box">
+                  <span class="ver-label" data-i18n="about_latest_lbl">官方最新</span>
+                  <strong id="aboutLatestVer" class="ver-val">--</strong>
+                </div>
+              </div>
+              <div id="aboutUpdateStatus" class="status-msg about-status"></div>
+              <div class="form-actions">
+                <a id="btnGoUpgrade" class="btn btn-primary btn-sm" href="https://install.hiyoyi.com/upgrade/" target="_blank" rel="noopener noreferrer" data-i18n="about_btn_upgrade">前往一键无损升级 →</a>
+              </div>
+              <p class="hint" data-i18n="about_upgrade_note">无损升级会原地更新代码与界面，完整保留你的历史血糖、访问网址、密码与自定义设置。</p>
+            </div>
+
+            <div class="st-block">
+              <div class="about-links">
+                <a href="https://hiyoyi.com" target="_blank" rel="noopener noreferrer" data-i18n="about_link_site">YOYI 官网 (hiyoyi.com)</a>
+                <span class="about-sep" aria-hidden="true">·</span>
+                <a href="https://github.com/sid-luo/yoyi" target="_blank" rel="noopener noreferrer" data-i18n="about_link_github">GitHub 开源仓库 (AGPL-3.0)</a>
+                <span class="about-sep" aria-hidden="true">·</span>
+                <a href="https://x.com/Sid_Luo" target="_blank" rel="noopener noreferrer">X (@Sid_Luo)</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="app-disclaimer app-disclaimer-settings" role="note">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <p><strong data-i18n="app_disc_label">非医疗器械免责声明：</strong><span data-i18n="app_disc_body">YOYI 为个人开发的开源软件，开发者不具备任何医疗及相关专业资质，本软件亦未在任何国家或地区申请或获得医疗器械认证，无法提供任何医疗建议、诊断或治疗手段。若你正在使用闭环系统，在本软件中录入碳水、临时目标等记录可能会同步并影响闭环软件的判断——这属于闭环软件自身行为，本软件不具备控制胰岛素泵或直接注射胰岛素的能力。</span></p>
+      </div>
+      <div class="app-sub-footer">
+        <div class="app-sub-meta">
+          <strong>YOYI</strong>
+          <span class="about-sep" aria-hidden="true">·</span>
+          <span class="app-sub-ver" data-app-ver>v20261217</span>
+          <span class="about-sep" aria-hidden="true">·</span>
+          <span>AGPL-3.0</span>
+        </div>
+        <nav class="app-sub-links" aria-label="YOYI links">
+          <a href="https://hiyoyi.com" target="_blank" rel="noopener noreferrer" title="YOYI (hiyoyi.com)" aria-label="YOYI (hiyoyi.com)">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5a14.5 14.5 0 0 1 0 19"/><path d="M12 2.5a14.5 14.5 0 0 0 0 19"/></svg>
+          </a>
+          <a href="https://github.com/sid-luo/yoyi" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+          </a>
+          <a href="https://x.com/Sid_Luo" target="_blank" rel="noopener noreferrer" title="X (@Sid_Luo)" aria-label="X (@Sid_Luo)">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l11.733 16h4.267l-11.733-16z"/><path d="M4 20l6.768-6.768m2.46-2.46l6.772-6.772"/></svg>
+          </a>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <!-- Admin Auth Modal -->
+  <div id="authModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 data-i18n="modal_auth_title">管理员解锁</h3>
+      <p class="hint" data-i18n="modal_auth_desc">输入 API_SECRET，仅在本地计算 SHA-1 哈希验证，不保存明文。</p>
+      <input id="secretInput" type="password" placeholder="API_SECRET" autocomplete="current-password" />
+      <div class="modal-actions">
+        <button id="btnClearSecret" class="btn" type="button" data-i18n="logout">锁定</button>
+        <button id="btnCloseModal" class="btn" type="button" data-i18n="cancel">取消</button>
+        <button id="btnSaveSecret" class="btn btn-primary" type="button" data-i18n="verify_unlock">验证并解锁</button>
+      </div>
+      <div id="authModalStatus" class="status-msg"></div>
+      <div class="app-disclaimer-mini" role="note">
+        <strong data-i18n="app_disc_label">非医疗器械免责声明：</strong><span data-i18n="app_disc_body">YOYI 为个人开发的开源软件，开发者不具备任何医疗及相关专业资质，本软件亦未在任何国家或地区申请或获得医疗器械认证，无法提供任何医疗建议、诊断或治疗手段。若你正在使用闭环系统，在本软件中录入碳水、临时目标等记录可能会同步并影响闭环软件的判断——这属于闭环软件自身行为，本软件不具备控制胰岛素泵或直接注射胰岛素的能力。</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Careportal Safety Confirmation Modal -->
+  <div id="careConfirmModal" class="modal hidden" role="alertdialog" aria-modal="true" aria-labelledby="careConfirmTitle">
+    <div class="modal-card safety-modal-card">
+      <div class="safety-head">
+        <span id="careConfirmBadge" class="safety-badge danger" data-i18n="safety_badge_default">安全确认</span>
+        <h3 id="careConfirmTitle" data-i18n="safety_title_default">确认保存此记录？</h3>
+      </div>
+      <div id="careConfirmSummary" class="safety-summary-box"></div>
+      <ul id="careConfirmList" class="safety-bullets"></ul>
+      <div class="modal-actions safety-actions">
+        <button id="btnCareCancel" class="btn" type="button" data-i18n="safety_cancel">取消，先不保存</button>
+        <button id="btnCareProceed" class="btn btn-danger-solid" type="button" data-i18n="safety_proceed">确认属实，保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Large Range Export Confirmation Modal (>180 days) -->
+  <div id="exportConfirmModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="exportConfirmTitle">
+    <div class="modal-card safety-modal-card export-modal-card">
+      <div class="safety-head">
+        <span class="safety-badge warn" data-i18n="export_warn_badge">大范围导出</span>
+        <h3 id="exportConfirmTitle" data-i18n="export_warn_title">确认导出超过半年的数据？</h3>
+      </div>
+      <div id="exportConfirmSummary" class="safety-summary-box"></div>
+      <div id="exportQuotaGrid" class="export-quota-grid"></div>
+      <ul id="exportConfirmList" class="safety-bullets"></ul>
+      <div class="modal-actions safety-actions">
+        <button id="btnExportCancel" class="btn" type="button" data-i18n="cancel">取消</button>
+        <button id="btnExportProceed" class="btn btn-primary" type="button" data-i18n="export_warn_proceed">确认分批导出</button>
+      </div>
+    </div>
+  </div>
+
+  <footer id="lsFooter" class="footer hidden"></footer>
+
+  <div id="lsToast" class="ls-toast hidden" role="status" aria-live="polite">
+    <span id="lsToastMsg" class="ls-toast-msg"></span>
+    <button id="lsToastAction" class="ls-toast-btn hidden" type="button"></button>
+  </div>
+
+  <script src="/app.js?v=20261218m" defer></script>
+</body>
+</html>

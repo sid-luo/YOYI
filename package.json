@@ -1,0 +1,31 @@
+{
+  "name": "yoyi",
+  "version": "2026.12.17",
+  "releaseVersion": "20261217",
+  "private": true,
+  "description": "YOYI — Free, serverless Nightscout alternative on Cloudflare Workers + SQLite (API v1/v2/v3 compatible)",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "deploy": "wrangler deploy",
+    "deploy:dry": "wrangler deploy --dry-run --outdir dist",
+    "installer:release": "node installer/scripts/build-release.mjs",
+    "installer:check": "tsc -p installer/tsconfig.json --noEmit",
+    "installer:test": "vitest run --config installer/vitest.config.ts",
+    "installer:deploy:dry": "wrangler deploy --config installer/wrangler.jsonc --dry-run --outdir installer/dist",
+    "demo:build": "node demo/build-demo.mjs",
+    "site:build": "node site/build-site.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.18.5",
+    "@cloudflare/workers-types": "^5.20260722.1",
+    "cf": "^1.1.0",
+    "typescript": "~5.9.3",
+    "vitest": "^4.1.0",
+    "wrangler": "^4.173.1"
+  }
+}

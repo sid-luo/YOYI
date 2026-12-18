@@ -1,0 +1,7 @@
+# Local development variables for YOYI Quick Installer (never commit real secrets)
+INSTALLER_ORIGIN=http://localhost:8788
+OAUTH_CLIENT_ID=replace-with-your-cloudflare-oauth-client-id
+OAUTH_CLIENT_SECRET=replace-with-your-cloudflare-oauth-client-secret
+OAUTH_SCOPES=user-details.read workers-scripts.admin page.write
+SESSION_SECRET=replace-with-at-least-32-random-characters-for-local-dev
+SESSION_TTL_SECONDS=1800

@@ -1,0 +1,51 @@
+name: 问题反馈 / Bug Report
+description: 报告 YOYI 网页端、安装站或控糖 App 同步中遇到的问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请确认**不要粘贴你的管理员密码（API_SECRET）、Access Token、家人私密链接或真实私人邮箱**。
+        Thank you for reporting! Please **redact any API_SECRET, Access Token, private share link, or personal email** before submitting.
+  - type: dropdown
+    id: component
+    attributes:
+      label: 问题所在模块 / Affected Area
+      options:
+        - 主看板 / 曲线与显示（Dashboard）
+        - 记录与报表 / PDF 导出（Careportal & Reports）
+        - 提醒与通知 / 报警提示音（Alerts & Notifications）
+        - 一键安装站 / 无损升级（install.hiyoyi.com）
+        - 控糖 App 同步（xDrip+ / AAPS / Loop / Trio / 硅基 / 欧态等）
+        - 历史 Nightscout 数据迁移（Migration）
+        - 其他（Other）
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: YOYI 版本号 / YOYI Version
+      placeholder: 例如 v20261217（可在「设置 → 版本与更新」查看）
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 使用设备与 App / Device, Browser & CGM App
+      placeholder: 例如 Pixel 7 + AAPS 4.0.1 / iPhone 16 + Loop 3.4 / Safari 18
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 / Steps to Reproduce
+      placeholder: |
+        1. 打开页面 / App...
+        2. 点击或配置...
+        3. 观察到的异常现象...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为与脱敏截图 / Expected Behavior & Redacted Screenshots
+      description: 如有报错截图，请先遮挡站点域名中的敏感令牌和密码。

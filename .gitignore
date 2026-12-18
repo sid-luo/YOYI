@@ -1,0 +1,11 @@
+node_modules/
+dist/
+demo-dist/
+site-dist/
+installer/dist/
+installer/public/releases/
+installer/.dev.vars
+.wrangler/
+.cloudflare/
+.dev.vars
+*.log

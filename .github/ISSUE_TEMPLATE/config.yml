@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 一键安装与无损升级 / Quick Installer & Upgrade
+    url: https://install.hiyoyi.com
+    about: 无需服务器与代码，10 秒将 YOYI 部署到你自己的 Cloudflare 账号
+  - name: 官方网站与文档 / Official Website & Guides
+    url: https://hiyoyi.com
+    about: 查看完整功能介绍、在线演示与各控糖 App 接入图文教程
+  - name: 在线演示站 / Live Demo
+    url: https://demo.hiyoyi.com
+    about: 体验深岩 / 纯黑 / 电子纸 / 纸白四主题、报表与设置页面
+  - name: 漏洞私密报告 / Security Policy
+    url: https://github.com/sid-luo/yoyi/blob/main/SECURITY.md
+    about: 发现安全漏洞请勿发公开 Issue，请按安全政策私密提交

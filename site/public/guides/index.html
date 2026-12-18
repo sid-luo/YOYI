@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="midnight">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta id="themeColorMeta" name="theme-color" content="#111317" />
+  <title>连接与部署教程 — YOYI（免费 Nightscout 替代方案）</title>
+  <meta name="description" content="Step-by-step setup guides for connecting xDrip+, AndroidAPS (AAPS 4.0 NSClientV3), Loop, Trio, Ottai & Sibionics to YOYI — your free serverless Nightscout alternative on Cloudflare." />
+  <link rel="canonical" href="https://hiyoyi.com/guides/" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png" />
+  <link rel="stylesheet" href="../styles.css?v=20261218a" />
+</head>
+<body data-page="guides">
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="../" aria-label="YOYI">
+        <svg class="brand-mark" width="18" height="23" viewBox="11 9 42 50" fill="none" aria-hidden="true">
+          <circle class="brand-dot" cx="32" cy="18.5" r="7.6" />
+          <path class="brand-arc" d="M16 18.5 A16 16 0 0 0 48 18.5 M32 34.5 V52.5" stroke-width="8.2" stroke-linecap="round"/>
+        </svg>
+        <svg class="brand-wordmark" width="57" height="16" viewBox="4 4 132 37" fill="none" aria-hidden="true">
+          <path class="brand-arc" d="M8 8.8 A12.5 12.5 0 0 0 33 8.8 M20.5 21.3 V36.2" stroke-width="6.8" stroke-linecap="round"/>
+          <circle class="brand-arc" cx="62" cy="22.5" r="13.7" stroke-width="6.8"/>
+          <path class="brand-arc" d="M91 8.8 A12.5 12.5 0 0 0 116 8.8 M103.5 21.3 V36.2" stroke-width="6.8" stroke-linecap="round"/>
+          <circle class="brand-dot" cx="131.3" cy="9.1" r="3.7"/>
+          <path class="brand-arc" d="M131.3 20.3 V36.2" stroke-width="6.8" stroke-linecap="round"/>
+        </svg>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-link" href="../" data-i18n="nav_home">概览</a>
+        <a class="nav-link active" href="./" data-i18n="nav_guides">连接教程</a>
+        <a class="nav-link" href="../privacy/" data-i18n="nav_privacy">隐私与安全</a>
+        <a class="nav-link hide-xs" data-href="repoUrl" href="https://github.com/sid-luo/yoyi" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="nav-link hide-xs" data-href="xUrl" href="https://x.com/Sid_Luo" target="_blank" rel="noopener noreferrer" aria-label="X">X</a>
+      </nav>
+
+      <div class="nav-tools">
+        <button id="btnTheme" class="tool-btn tool-btn-icon" type="button" data-i18n-aria="theme_toggle_aria" aria-label="切换深岩或纸白外观">
+          <svg id="icoSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="icoMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button id="btnLang" class="tool-btn" type="button" data-i18n="lang_btn">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="sec sec-first">
+    <div class="wrap">
+      <div class="page-head">
+        <h1 data-i18n="guides_title">安装与 App 连接图文教程</h1>
+        <p data-i18n="guides_lead">选择你正在使用的 App，每一步都配有 YOYI 后台对应页面、真机实拍步骤图与操作动图（点击图片可放大查看）。</p>
+      </div>
+
+      <div class="hero-disclaimer page-disclaimer" role="note">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <p><strong data-i18n="disc_label">非医疗器械免责声明：</strong><span data-i18n="disc_body">YOYI 为个人开发的开源软件，开发者不具备任何医疗及相关专业资质，本软件亦未在任何国家或地区申请或获得医疗器械认证，无法提供任何医疗建议、诊断或治疗手段。若你正在使用闭环系统，在本软件中录入碳水、临时目标等记录可能会同步并影响闭环软件的判断——这属于闭环软件自身行为，本软件不具备控制胰岛素泵或直接注射胰岛素的能力。</span></p>
+      </div>
+
+      <div class="guide-tabs" role="tablist" aria-label="App guides">
+        <button class="guide-tab active" type="button" role="tab" data-guide="install" data-i18n="gt_install">快速安装</button>
+        <button class="guide-tab" type="button" role="tab" data-guide="xdrip" data-i18n="gt_xdrip">xDrip+</button>
+        <button class="guide-tab" type="button" role="tab" data-guide="aaps" data-i18n="gt_aaps">AndroidAPS</button>
+        <button class="guide-tab" type="button" role="tab" data-guide="loop" data-i18n="gt_loop">Loop</button>
+        <button class="guide-tab" type="button" role="tab" data-guide="trio" data-i18n="gt_trio">Trio</button>
+        <button class="guide-tab" type="button" role="tab" data-guide="standard" data-i18n="gt_standard">欧态 / 硅基 / 其他</button>
+      </div>
+
+      <!-- Quick Install -->
+      <article class="guide-pane active" data-pane="install">
+        <p class="guide-intro" data-i18n="gi_intro">只需注册好免费的 Cloudflare 账号，无需 GitHub、无需命令行，三步约 10 秒即可部署完成。</p>
+        <ol class="steps-ol">
+          <li data-i18n="gi_s1">打开快速安装站，点击「连接 Cloudflare 账号」完成官方最小权限授权。</li>
+          <li data-i18n="gi_s2">设置你的管理员密码（≥ 12 位，含大小写字母和数字）、默认血糖单位（mmol/L 或 mg/dL）与隐私模式，点击「一键部署」。</li>
+          <li data-i18n="gi_s3">约 10 秒部署完成后，立即点击「下载 .txt 备份文件」妥善保存你的网址、密码与各 App 接入信息，然后即可打开你的个人 YOYI 站点。</li>
+        </ol>
+        <div class="cta-row cta-row-guide">
+          <a class="btn btn-primary btn-sm" data-href="installUrl" href="https://install.hiyoyi.com" target="_blank" rel="noopener noreferrer" data-i18n="m1_btn_install">打开快速安装站</a>
+          <a class="btn btn-sm" data-href="upgradeUrl" href="https://install.hiyoyi.com/upgrade/" target="_blank" rel="noopener noreferrer" data-i18n="m1_btn_upgrade">已有站点？无损升级</a>
+        </div>
+        <div class="guide-media">
+          <figure class="guide-figure">
+            <figcaption data-i18n="gi_fig1">三步安装动态演示</figcaption>
+            <img data-src-zh="../assets/screenshots/yoyi-installer-demo.gif" data-src-en="../assets/screenshots/yoyi-installer-demo-en.gif" src="../assets/screenshots/yoyi-installer-demo.gif" alt="YOYI Installer Walkthrough" data-zoom />
+          </figure>
+        </div>
+      </article>
+
+      <!-- xDrip+ -->
+      <article class="guide-pane" data-pane="xdrip">
+        <p class="guide-intro" data-i18n="gx_intro">xDrip+ 支持用「一键粘贴地址」直接连接，无需分开填写密钥。</p>
+        <ol class="steps-ol">
+          <li data-i18n="gx_s1">解锁进入 YOYI「设置 → 连接血糖数据」，选中第一张「xDrip+」卡片，一键复制带密钥的完整上传地址。</li>
+          <li data-i18n="gx_s2">在手机 xDrip+ 中打开「设置 → 云端上传 → API 上传 (REST)」，开启「启用」与「启用 v1 REST API」。</li>
+          <li data-i18n="gx_s3">点击「基础网址」，粘贴刚才复制的一键地址并保存即可自动开始上传。</li>
+        </ol>
+        <div class="guide-media">
+          <figure class="guide-figure">
+            <figcaption data-i18n="gx_fig_bg">1. YOYI 后台对应页面</figcaption>
+            <img data-src-zh="../assets/screenshots/settings-app-xdrip-zh.png" data-src-en="../assets/screenshots/settings-app-xdrip-en.png" src="../assets/screenshots/settings-app-xdrip-zh.png" alt="YOYI xDrip+ Settings" data-zoom />
+          </figure>
+          <figure class="guide-figure">
+            <figcaption data-i18n="gx_fig_steps">2. 手机端三步实拍</figcaption>
+            <img data-src-zh="../assets/guides/xdrip-setup-steps.png" data-src-en="../assets/guides/xdrip-setup-steps-en.png" src="../assets/guides/xdrip-setup-steps.png" alt="xDrip+ Setup Steps" data-zoom />
+          </figure>
+          <figure class="guide-figure">
+            <figcaption data-i18n="gx_fig_gif">3. 手机操作动图演示</figcaption>
+            <img data-src-zh="../assets/guides/xdrip-connect-demo.gif" data-src-en="../assets/guides/xdrip-connect-demo-en.gif" src="../assets/guides/xdrip-connect-demo.gif" alt="xDrip+ Animated Demo" data-zoom />
+          </figure>
+        </div>
+      </article>
+
+      <!-- AndroidAPS -->
+      <article class="guide-pane" data-pane="aaps">
+        <p class="guide-intro" data-i18n="ga_intro">AndroidAPS（NSClientV3）通过 API v3 + 实时推送双向同步，推荐直接用 YOYI 后台生成的专用访问令牌。</p>
+        <ol class="steps-ol">
+          <li data-i18n="ga_s1">解锁进入 YOYI「设置 → 连接血糖数据 → AAPS 闭环」，点击「一键配置 AAPS」，复制生成的专用访问令牌（Access Token）与主站网址。</li>
+          <li data-i18n="ga_s2">在 AndroidAPS 中打开「配置生成器 → 同步 → NSClientV3」，点右上角齿轮进入设置。</li>
+          <li data-i18n="ga_s3">在「NS 地址」填入主站网址（不要带 /api/v1/），在「NS 令牌 / 密钥」弹窗中连续两遍粘贴刚才复制的访问令牌并保存。</li>
+        </ol>
+        <div class="guide-media">
+          <figure class="guide-figure">
+            <figcaption data-i18n="ga_fig_bg">1. YOYI 后台对应页面（含一键生成访问令牌）</figcaption>
+            <img data-src-zh="../assets/screenshots/settings-app-aaps-zh.png" data-src-en="../assets/screenshots/settings-app-aaps-en.png" src="../assets/screenshots/settings-app-aaps-zh.png" alt="YOYI AAPS Settings" data-zoom />
+          </figure>
+          <figure class="guide-figure">
+            <figcaption data-i18n="ga_fig_steps">2. AndroidAPS 四步实拍（含令牌两遍确认）</figcaption>
+            <img data-src-zh="../assets/guides/aaps-setup-steps.png" data-src-en="../assets/guides/aaps-setup-steps-en.png" src="../assets/guides/aaps-setup-steps.png" alt="AndroidAPS Setup Steps" data-zoom />
+          </figure>
+          <figure class="guide-figure">
+            <figcaption data-i18n="ga_fig_gif">3. AndroidAPS 连接动图演示</figcaption>
+            <img data-src-zh="../assets/guides/aaps-connect-demo.gif" data-src-en="../assets/guides/aaps-connect-demo-en.gif" src="../assets/guides/aaps-connect-demo.gif" alt="AndroidAPS Animated Demo" data-zoom />
+          </figure>
+        </div>
+      </article>
+
+      <!-- Loop -->
+      <article class="guide-pane" data-pane="loop">
+        <p class="guide-intro" data-i18n="gl_intro">iPhone 上的 Loop 与 YOYI 通过标准 Nightscout v1 协议完整兼容，支持血糖、闭环预测、碳水/大剂量与临时覆盖。</p>
+        <ol class="steps-ol">
+          <li data-i18n="gl_s1">解锁进入 YOYI「设置 → 连接血糖数据 → Loop / Trio」，复制干净的主站网址与管理员密码（API_SECRET）。</li>
+          <li data-i18n="gl_s2">在 Loop 中打开「设置 → 服务 → 添加服务 → Nightscout」。</li>
+          <li data-i18n="gl_s3">分别粘贴主站网址（不要加 /api/v1/）和 API_SECRET，点击「登录」验证通过即可开始同步。</li>
+        </ol>
+        <div class="guide-media">
+          <figure class="guide-figure">
+            <figcaption data-i18n="gl_fig_bg">1. YOYI 后台对应页面</figcaption>
+            <img data-src-zh="../assets/screenshots/settings-app-loop-zh.png" data-src-en="../assets/screenshots/settings-app-loop-en.png" src="../assets/screenshots/settings-app-loop-zh.png" alt="YOYI Loop Settings" data-zoom />
+          </figure>
+          <figure class="guide-figure">
+            <figcaption data-i18n="gl_fig_steps">2. iPhone Loop 三步实拍</figcaption>
+            <img data-src-zh="../assets/guides/loop-setup-steps.png" data-src-en="../assets/guides/loop-setup-steps-en.png" src="../assets/guides/loop-setup-steps.png" alt="Loop Setup Steps" data-zoom />
+          </figure>
+          <figure class="guide-figure">
+            <figcaption data-i18n="gl_fig_gif">3. Loop 操作动图演示</figcaption>
+            <img data-src-zh="../assets/guides/loop-connect-demo.gif" data-src-en="../assets/guides/loop-connect-demo-en.gif" src="../assets/guides/loop-connect-demo.gif" alt="Loop Animated Demo" data-zoom />
+          </figure>
+        </div>
+      </article>
+
+      <!-- Trio -->
+      <article class="guide-pane" data-pane="trio">
+        <p class="guide-intro" data-i18n="gtr_intro">iPhone 上的 Trio / iAPS 与 YOYI 深度适配，完整支持 oref1 闭环同步与防外部碳水双算过滤。</p>
+        <ol class="steps-ol">
+          <li data-i18n="gtr_s1">在 YOYI「设置 → 连接血糖数据 → Loop / Trio」复制主站网址与 API_SECRET。</li>
+          <li data-i18n="gtr_s2">在 Trio 中打开「设置 → 服务 → Nightscout」。</li>
+          <li data-i18n="gtr_s3">粘贴主站网址与 API_SECRET，点击「连接」并开启上传开关即可。</li>
+        </ol>
+        <div class="guide-media">
+          <figure class="guide-figure">
+            <figcaption data-i18n="gtr_fig_steps">1. iPhone Trio 三步实拍</figcaption>
+            <img data-src-zh="../assets/guides/trio-setup-steps.png" data-src-en="../assets/guides/trio-setup-steps-en.png" src="../assets/guides/trio-setup-steps.png" alt="Trio Setup Steps" data-zoom />
+          </figure>
+          <figure class="guide-figure">
+            <figcaption data-i18n="gtr_fig_gif">2. Trio 操作动图演示</figcaption>
+            <img data-src-zh="../assets/guides/trio-connect-demo.gif" data-src-en="../assets/guides/trio-connect-demo-en.gif" src="../assets/guides/trio-connect-demo.gif" alt="Trio Animated Demo" data-zoom />
+          </figure>
+        </div>
+      </article>
+
+      <!-- Ottai / Sibionics / Standard -->
+      <article class="guide-pane" data-pane="standard">
+        <p class="guide-intro" data-i18n="gs_intro">欧态（Ottai）、硅基动感以及其他支持 Nightscout 上传的 App，只需要干净的主站网址与 API_SECRET（无需自己拼接路径）。</p>
+        <ol class="steps-ol">
+          <li data-i18n="gs_s1">解锁进入 YOYI「设置 → 连接血糖数据」，选中末位的「硅基 / 欧态 / 其他」卡片。</li>
+          <li data-i18n="gs_s2">分别复制干净的站点地址（例如 https://your-yoyi.pages.dev，末尾不要加 /api/v1/）和你的 API_SECRET。</li>
+          <li data-i18n="gs_s3">填入对应 App 的 Nightscout 上传设置并保存，几分钟内首页就会出现实时血糖曲线。</li>
+        </ol>
+        <div class="guide-media">
+          <figure class="guide-figure">
+            <figcaption data-i18n="gs_fig_bg">YOYI 后台对应页面（含填写防呆提示）</figcaption>
+            <img data-src-zh="../assets/screenshots/settings-app-standard-zh.png" data-src-en="../assets/screenshots/settings-app-standard-en.png" src="../assets/screenshots/settings-app-standard-zh.png" alt="YOYI Standard URL Settings" data-zoom />
+          </figure>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-inner">
+        <div class="foot-links">
+          <a href="../" data-i18n="nav_home">概览</a>
+          <a data-href="installUrl" href="https://install.hiyoyi.com" target="_blank" rel="noopener noreferrer" data-i18n="cta_install">约 10 秒免费部署</a>
+          <a data-href="demoUrl" href="https://demo.hiyoyi.com" target="_blank" rel="noopener noreferrer" data-i18n="nav_demo">在线演示</a>
+          <a href="../privacy/" data-i18n="nav_privacy">隐私与安全</a>
+          <a data-href="repoUrl" href="https://github.com/sid-luo/yoyi" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a data-href="xUrl" href="https://x.com/Sid_Luo" target="_blank" rel="noopener noreferrer">X (@Sid_Luo)</a>
+        </div>
+        <span data-i18n="foot_license">AGPL-3.0 开源许可</span>
+      </div>
+      <p class="foot-note" data-i18n="foot_disclaimer">YOYI 为个人开发的独立开源项目，并非 Nightscout 官方发布，未获任何国家或地区医疗器械认证，无法提供医疗建议且不具备注射胰岛素能力，请始终保留独立测糖方式。</p>
+    </div>
+  </footer>
+
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Image preview">
+    <img id="lightboxImg" src="" alt="" />
+  </div>
+
+  <script src="../site-config.js?v=20261218a"></script>
+  <script src="../app.js?v=20261218b" defer></script>
+</body>
+</html>

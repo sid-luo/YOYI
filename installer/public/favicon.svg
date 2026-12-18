@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <style>
+    .bg { fill: #ffffff; }
+    .arc { stroke: #111317; }
+    .dot { fill: #16a34a; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #090a0d; }
+      .arc { stroke: #f4f4f5; }
+      .dot { fill: #30d158; }
+    }
+  </style>
+  <rect class="bg" width="64" height="64" rx="15"/>
+  <circle class="dot" cx="32" cy="18.5" r="7.4"/>
+  <path class="arc" d="M16 18.5 A16 16 0 0 0 48 18.5 M32 34.5 V52.5" stroke-width="8" stroke-linecap="round"/>
+</svg>

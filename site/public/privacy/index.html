@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="midnight">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta id="themeColorMeta" name="theme-color" content="#111317" />
+  <title>隐私与安全说明 — YOYI（免费 Nightscout 替代方案）</title>
+  <meta name="description" content="Privacy, zero-trust OAuth security, and non-medical disclaimer for YOYI — free open-source Nightscout alternative on Cloudflare." />
+  <link rel="canonical" href="https://hiyoyi.com/privacy/" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png" />
+  <link rel="stylesheet" href="../styles.css?v=20261218a" />
+</head>
+<body data-page="privacy">
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="../" aria-label="YOYI">
+        <svg class="brand-mark" width="18" height="23" viewBox="11 9 42 50" fill="none" aria-hidden="true">
+          <circle class="brand-dot" cx="32" cy="18.5" r="7.6" />
+          <path class="brand-arc" d="M16 18.5 A16 16 0 0 0 48 18.5 M32 34.5 V52.5" stroke-width="8.2" stroke-linecap="round"/>
+        </svg>
+        <svg class="brand-wordmark" width="57" height="16" viewBox="4 4 132 37" fill="none" aria-hidden="true">
+          <path class="brand-arc" d="M8 8.8 A12.5 12.5 0 0 0 33 8.8 M20.5 21.3 V36.2" stroke-width="6.8" stroke-linecap="round"/>
+          <circle class="brand-arc" cx="62" cy="22.5" r="13.7" stroke-width="6.8"/>
+          <path class="brand-arc" d="M91 8.8 A12.5 12.5 0 0 0 116 8.8 M103.5 21.3 V36.2" stroke-width="6.8" stroke-linecap="round"/>
+          <circle class="brand-dot" cx="131.3" cy="9.1" r="3.7"/>
+          <path class="brand-arc" d="M131.3 20.3 V36.2" stroke-width="6.8" stroke-linecap="round"/>
+        </svg>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-link" href="../" data-i18n="nav_home">概览</a>
+        <a class="nav-link" href="../guides/" data-i18n="nav_guides">连接教程</a>
+        <a class="nav-link active" href="./" data-i18n="nav_privacy">隐私与安全</a>
+        <a class="nav-link hide-xs" data-href="repoUrl" href="https://github.com/sid-luo/yoyi" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="nav-link hide-xs" data-href="xUrl" href="https://x.com/Sid_Luo" target="_blank" rel="noopener noreferrer" aria-label="X">X</a>
+      </nav>
+
+      <div class="nav-tools">
+        <button id="btnTheme" class="tool-btn tool-btn-icon" type="button" data-i18n-aria="theme_toggle_aria" aria-label="切换深岩或纸白外观">
+          <svg id="icoSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="icoMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button id="btnLang" class="tool-btn" type="button" data-i18n="lang_btn">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="sec sec-first">
+    <div class="wrap">
+      <div class="page-head">
+        <h1 data-i18n="priv_title">隐私与安全说明</h1>
+        <p data-i18n="priv_lead">YOYI 采用个人自托管架构：我们不运营任何中心数据库，也绝不收集、存储或上传你的个人血糖数据。</p>
+      </div>
+
+      <div class="hero-disclaimer page-disclaimer" role="note">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <p><strong data-i18n="disc_label">非医疗器械免责声明：</strong><span data-i18n="disc_body">YOYI 为个人开发的开源软件，开发者不具备任何医疗及相关专业资质，本软件亦未在任何国家或地区申请或获得医疗器械认证，无法提供任何医疗建议、诊断或治疗手段。若你正在使用闭环系统，在本软件中录入碳水、临时目标等记录可能会同步并影响闭环软件的判断——这属于闭环软件自身行为，本软件不具备控制胰岛素泵或直接注射胰岛素的能力。</span></p>
+      </div>
+
+      <div class="prose">
+        <h2 data-i18n="priv_h1">1. 数据归属与存储</h2>
+        <p data-i18n="priv_p1">当你通过快速安装站或 GitHub 部署 YOYI 时，程序和数据库都会直接部署在你自己的 Cloudflare 账号下（使用你名下独立的 Durable Object SQLite 存储）。YOYI 官网与开发者无法查看、访问或修改你的任何血糖、饮食、胰岛素或配置数据。</p>
+
+        <h2 data-i18n="priv_h2">2. 快速安装站的 OAuth 授权机制</h2>
+        <p data-i18n="priv_p2">无 Git 快速安装站采用 Cloudflare 官方 Authorization Code + PKCE 协议，仅申请完成部署所必需的 3 项最小权限：</p>
+        <ul>
+          <li data-i18n="priv_li1">user-details.read：用于显示当前授权的 Cloudflare 账号列表供你选择。</li>
+          <li data-i18n="priv_li2">workers-scripts.admin：用于在你选定的账号中创建、部署或无损升级你的 YOYI Worker（Cloudflare 要求创建全新 Worker 需此权限）。</li>
+          <li data-i18n="priv_li3">page.write：用于自动创建一个独立的 *.pages.dev 入口并安全绑定至你的 YOYI Worker。</li>
+        </ul>
+        <p data-i18n="priv_p3">OAuth 访问令牌仅使用高强度 AES-GCM 加密存放在有效期最长 30 分钟的 __Host- HttpOnly 会话 Cookie 中，服务器端不写入任何数据库或持久日志；部署完成后会自动立即撤销本次 OAuth 令牌。你的管理员密码（API_SECRET）仅直接写入你自己的 Worker 环境变量，安装站不保留副本。</p>
+
+        <h2 data-i18n="priv_h3">3. 官网与在线演示（零追踪）</h2>
+        <p data-i18n="priv_p4">YOYI 官网与纯静态在线 Demo 均为零后端纯静态页面，不加载任何第三方广告或统计追踪脚本，也不向任何外部服务器发送用户数据。浏览器本地 localStorage 仅用于记住你选择的外观主题与语言偏好。</p>
+
+        <h2 data-i18n="priv_h4">4. 非医疗器械免责声明</h2>
+        <p data-i18n="priv_p5">YOYI 是个人开发的开源软件，遵循 AGPL-3.0 协议发布。开发者不具备任何医疗及相关专业资质，本软件亦未在任何国家或地区申请或获得医疗器械认证或审批，仅用于个人数据记录与查看，无法提供任何医疗建议、诊断或治疗手段。若你正在使用闭环系统，在本软件中录入碳水、临时目标等记录可能会同步并影响闭环软件的判断——这属于闭环软件自身行为，本软件本身不具备控制胰岛素泵或直接注射胰岛素的能力。请始终保留官方测糖手段与独立指血校验，任何治疗调整请遵医嘱。</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-inner">
+        <div class="foot-links">
+          <a href="../" data-i18n="nav_home">概览</a>
+          <a href="../guides/" data-i18n="nav_guides">连接教程</a>
+          <a data-href="installUrl" href="https://install.hiyoyi.com" target="_blank" rel="noopener noreferrer" data-i18n="cta_install">约 10 秒免费部署</a>
+          <a data-href="demoUrl" href="https://demo.hiyoyi.com" target="_blank" rel="noopener noreferrer" data-i18n="nav_demo">在线演示</a>
+          <a data-href="repoUrl" href="https://github.com/sid-luo/yoyi" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a data-href="xUrl" href="https://x.com/Sid_Luo" target="_blank" rel="noopener noreferrer">X (@Sid_Luo)</a>
+        </div>
+        <span data-i18n="foot_license">AGPL-3.0 开源许可</span>
+      </div>
+      <p class="foot-note" data-i18n="foot_disclaimer">YOYI 为个人开发的独立开源项目，并非 Nightscout 官方发布，未获任何国家或地区医疗器械认证，无法提供医疗建议且不具备注射胰岛素能力，请始终保留独立测糖方式。</p>
+    </div>
+  </footer>
+
+  <script src="../site-config.js?v=20261218a"></script>
+  <script src="../app.js?v=20261218b" defer></script>
+</body>
+</html>

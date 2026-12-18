@@ -1,0 +1,31 @@
+name: 功能建议 / Feature Request
+description: 为 YOYI 提出新功能、体验改进或新控糖 App 适配建议
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎提出改进想法！YOYI 坚持轻量、稳定、长期可运行于 Cloudflare 免费套餐的设计理念。
+        Feature ideas are welcome! YOYI aims to stay lightweight, reliable, and runnable within the Cloudflare Free Tier.
+  - type: textarea
+    id: problem
+    attributes:
+      label: 使用场景与痛点 / Use Case & Problem
+      placeholder: 描述你在日常看糖、家人远程查看或使用闭环 App 时遇到的具体需求。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的解决方案 / Proposed Solution
+      placeholder: 你希望界面或接口如何呈现？
+    validations:
+      required: true
+  - type: checkboxes
+    id: compliance
+    attributes:
+      label: 边界确认 / Scope Check
+      options:
+        - label: 我理解 YOYI 是非医疗器械开源软件，不直接控制胰岛素泵或提供医疗建议。
+          required: true
