@@ -82,6 +82,17 @@
       btn_start_upgrade: "开始无损升级",
       upg_done_title: "升级完成",
       upg_done_sub: "已更新到最新版本，原有数据、网址、密码与设置均完好保留。临时授权已自动撤销。",
+      sub_title: "接收版本更新与后续产品消息",
+      sub_optional: "可选",
+      sub_badge_done: "已订阅",
+      sub_desc: "想知道 YOYI 是否有重要更新或后续新产品推出？留下邮箱，当我们有最新消息时会第一时间告诉你。绝不发垃圾邮件，随时可退订。",
+      sub_placeholder: "输入你的邮箱地址",
+      sub_btn: "订阅更新",
+      sub_btn_busy: "订阅中…",
+      sub_done_new: "✓ 已订阅（{email}），有重要新消息时第一时间通知你。",
+      sub_done_exists: "✓ 该邮箱（{email}）已在订阅列表，有新消息时第一时间通知你。",
+      sub_change_email: "更换邮箱",
+      sub_err_email: "请输入有效的邮箱地址。",
     },
     en: {
       page_title_install: "YOYI — Quick Installer",
@@ -165,6 +176,17 @@
       btn_start_upgrade: "Start In-Place Upgrade",
       upg_done_title: "Upgrade Complete",
       upg_done_sub: "Your instance is now on the latest release with all data, URLs, secret, and settings preserved.",
+      sub_title: "Get Notified About Updates & Future Products",
+      sub_optional: "Optional",
+      sub_badge_done: "Subscribed",
+      sub_desc: "Want to hear when YOYI ships major updates or new companion products? Leave your email and we’ll let you know. No spam, unsubscribe anytime.",
+      sub_placeholder: "Enter your email address",
+      sub_btn: "Subscribe",
+      sub_btn_busy: "Subscribing…",
+      sub_done_new: "✓ Subscribed ({email}) — we’ll email you on major releases.",
+      sub_done_exists: "✓ {email} is already subscribed — we’ll keep you posted.",
+      sub_change_email: "Change email",
+      sub_err_email: "Please enter a valid email address.",
     },
   };
 
@@ -174,11 +196,15 @@
   const state = {
     lang: detectLang(),
     session: null,
+    lastOAuthEmail: "",
+    deploymentCount: null,
     unit: "mmol",
     privacy: "public",
     secretVisible: false,
     deployed: null,
     backupSaved: false,
+    subscription: null,
+    subscribing: false,
     instances: [],
     selectedProject: null,
   };
@@ -199,6 +225,28 @@
     let out = dict[key] || I18N.en[key] || key;
     for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{${k}}`, String(v));
     return out;
+  }
+
+  function renderDeployStat() {
+    const el = $("deployStat");
+    const textEl = $("deployStatText");
+    if (!el || !textEl) return;
+    const count = state.deploymentCount;
+    if (!Number.isSafeInteger(count) || count <= 0) {
+      el.classList.add("hidden");
+      textEl.textContent = "";
+      return;
+    }
+    const formatted = new Intl.NumberFormat(state.lang === "zh" ? "zh-CN" : "en-US").format(count);
+    const strong = document.createElement("strong");
+    strong.textContent = formatted;
+    textEl.textContent = "";
+    if (state.lang === "zh") {
+      textEl.append("已帮助 ", strong, " 位朋友成功部署 YOYI 啦！");
+    } else {
+      textEl.append("Helped ", strong, count === 1 ? " friend deploy YOYI!" : " friends deploy YOYI!");
+    }
+    el.classList.remove("hidden");
   }
 
   function applyLang() {
@@ -223,6 +271,96 @@
     }
     if (pageMode === "upgrade" && state.session?.authenticated) {
       renderInstances();
+    }
+    renderDeployStat();
+    renderSubscribeState();
+  }
+
+  function renderSubscribeState() {
+    const box = $("subscribeBox");
+    const form = $("subscribeForm");
+    const doneRow = $("subDoneRow");
+    const doneText = $("subDoneText");
+    const badge = box?.querySelector(".subscribe-badge");
+    const btn = $("btnSubscribe");
+    if (!box || !form || !doneRow || !doneText) return;
+    if (state.subscription) {
+      box.classList.add("subscribed");
+      form.classList.add("hidden");
+      doneRow.classList.remove("hidden");
+      if (badge) badge.textContent = t("sub_badge_done");
+      doneText.textContent = t(
+        state.subscription.alreadySubscribed ? "sub_done_exists" : "sub_done_new",
+        { email: state.subscription.email },
+      );
+    } else {
+      box.classList.remove("subscribed");
+      form.classList.remove("hidden");
+      doneRow.classList.add("hidden");
+      if (badge) badge.textContent = t("sub_optional");
+      if (btn) {
+        btn.disabled = state.subscribing;
+        btn.textContent = t(state.subscribing ? "sub_btn_busy" : "sub_btn");
+      }
+    }
+  }
+
+  function prefillSubscribeEmail() {
+    const inp = $("inpSubEmail");
+    if (!inp || inp.value.trim()) return;
+    const candidate = (state.lastOAuthEmail || "").trim();
+    if (candidate && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(candidate)) {
+      inp.value = candidate;
+    }
+  }
+
+  function showSubError(msg) {
+    const el = $("subError");
+    if (!el) return;
+    if (!msg) {
+      el.classList.add("hidden");
+      el.textContent = "";
+    } else {
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+  }
+
+  async function handleSubscribe(event) {
+    event.preventDefault();
+    if (state.subscribing) return;
+    showSubError("");
+    const inp = $("inpSubEmail");
+    const trap = $("inpSubTrap");
+    const email = (inp?.value || "").trim().toLowerCase();
+    if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      showSubError(t("sub_err_email"));
+      inp?.focus();
+      return;
+    }
+    state.subscribing = true;
+    renderSubscribeState();
+    try {
+      const data = await apiJson("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          locale: state.lang,
+          source: pageMode === "upgrade" ? "upgrade_done" : "install_done",
+          website: trap?.value || "",
+        }),
+      });
+      state.subscription = {
+        email,
+        alreadySubscribed: Boolean(data.alreadySubscribed),
+      };
+      showSubError("");
+    } catch (err) {
+      showSubError(err.message || t("sub_err_email"));
+    } finally {
+      state.subscribing = false;
+      renderSubscribeState();
     }
   }
 
@@ -427,11 +565,18 @@
     const finished = await apiJson("/api/deploy/finish", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ jobToken: current.jobToken }),
+      body: JSON.stringify({ jobToken: current.jobToken, locale: state.lang }),
     });
+    if (Number.isSafeInteger(finished.deploymentCount) && finished.deploymentCount >= 0) {
+      state.deploymentCount = finished.deploymentCount;
+      renderDeployStat();
+    }
     setProgress(95, t("prog_revoke"));
     if (!finished.tokenRevoked) {
       await apiJson("/api/logout", { method: "POST" }).catch(() => undefined);
+    }
+    if (state.session?.email) {
+      state.lastOAuthEmail = state.session.email;
     }
     state.session = null;
     setProgress(100, t("prog_revoke"));
@@ -495,6 +640,8 @@
       $("resSecret").textContent = apiSecret;
       $("btnOpenSite").href = result.pagesUrl;
       updateBackupBannerState();
+      prefillSubscribeEmail();
+      renderSubscribeState();
       setStep(3);
     } catch (err) {
       showAlert(err.message);
@@ -599,6 +746,8 @@
       $("panelUpgrade").classList.add("hidden");
       $("panelUpgradeDone").classList.remove("hidden");
       $("btnOpenUpgraded").href = result.pagesUrl;
+      prefillSubscribeEmail();
+      renderSubscribeState();
     } catch (err) {
       showAlert(err.message);
       $("btnUpgrade").disabled = false;
@@ -621,6 +770,19 @@
     });
     $("btnConnect")?.addEventListener("click", handleConnect);
     $("btnDisconnect")?.addEventListener("click", handleDisconnect);
+    $("subscribeForm")?.addEventListener("submit", handleSubscribe);
+    $("btnSubChange")?.addEventListener("click", () => {
+      const prev = state.subscription?.email || "";
+      state.subscription = null;
+      showSubError("");
+      renderSubscribeState();
+      const inp = $("inpSubEmail");
+      if (inp) {
+        if (prev && !inp.value.trim()) inp.value = prev;
+        inp.focus();
+        inp.select();
+      }
+    });
 
     if (pageMode === "install") {
       $("btnGenSecret")?.addEventListener("click", () => {
@@ -686,11 +848,16 @@
     try {
       const data = await apiJson("/api/session");
       state.session = data;
+      if (Number.isSafeInteger(data.deploymentCount) && data.deploymentCount >= 0) {
+        state.deploymentCount = data.deploymentCount;
+        renderDeployStat();
+      }
       if (data.release) state.release = data.release;
       if (data.release?.version && $("releaseBadge")) {
         $("releaseBadge").textContent = t("release_ready", { ver: data.release.version });
       }
       if (data.authenticated) {
+        if (data.email) state.lastOAuthEmail = data.email;
         $("panelConnect").classList.add("hidden");
         $("sessionEmail").textContent = data.email || "-";
         const sel = $("selAccount");

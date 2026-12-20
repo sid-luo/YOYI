@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>YOYI — 快速安装器</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/styles.css?v=20261218d" />
+  <link rel="stylesheet" href="/styles.css?v=20261221b" />
 </head>
 <body data-page="install">
   <header class="topbar">
@@ -48,6 +48,10 @@
         <span class="ver-pill"><span class="gdot"></span><span id="releaseBadge" data-i18n="release_loading">…</span></span>
       </div>
       <p class="hero-sub" data-i18n="hero_sub">无需 GitHub，无需命令行，不消耗本地上传流量——直接在 Cloudflare 边缘机房部署到你自己的免费账号。</p>
+      <p id="deployStat" class="deploy-stat hidden" aria-live="polite">
+        <span class="gdot" aria-hidden="true"></span>
+        <span id="deployStatText"></span>
+      </p>
     </section>
 
     <ol class="stepper" aria-label="安装步骤">
@@ -184,6 +188,29 @@
         <a id="btnOpenSite" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer" data-i18n="btn_open_site">打开我的 YOYI</a>
         <a class="btn btn-ghost" href="/upgrade/" data-i18n="btn_upgrade_hint">了解以后如何一键升级</a>
       </div>
+
+      <div class="subscribe-box" id="subscribeBox">
+        <div class="subscribe-head">
+          <div class="subscribe-title-wrap">
+            <span class="subscribe-ico" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3.5 6.5l8.5 6 8.5-6"/></svg>
+            </span>
+            <strong class="subscribe-title" data-i18n="sub_title">接收版本更新与后续产品消息</strong>
+          </div>
+          <span class="subscribe-badge" data-i18n="sub_optional">可选</span>
+        </div>
+        <p class="subscribe-desc" data-i18n="sub_desc">想知道 YOYI 是否有重要更新或后续新产品推出？留下邮箱，当我们有最新消息时会第一时间告诉你。绝不发垃圾邮件，随时可退订。</p>
+        <form id="subscribeForm" class="subscribe-form" novalidate>
+          <input id="inpSubEmail" class="input subscribe-input" type="email" autocomplete="email" inputmode="email" data-i18n-placeholder="sub_placeholder" placeholder="输入你的邮箱地址" />
+          <input id="inpSubTrap" class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <button id="btnSubscribe" class="btn btn-subscribe" type="submit" data-i18n="sub_btn">订阅更新</button>
+        </form>
+        <div id="subDoneRow" class="subscribe-done hidden" role="status" aria-live="polite">
+          <span class="subscribe-done-text" id="subDoneText"></span>
+          <button id="btnSubChange" class="btn-link" type="button" data-i18n="sub_change_email">更换邮箱</button>
+        </div>
+        <p id="subError" class="subscribe-error hidden" role="alert"></p>
+      </div>
     </section>
 
     <footer class="foot">
@@ -197,6 +224,6 @@
     </footer>
   </main>
 
-  <script src="/app.js?v=20261218g" defer></script>
+  <script src="/app.js?v=20261221b" defer></script>
 </body>
 </html>

@@ -24,7 +24,9 @@ export function asInstallerError(error: unknown): InstallerError {
 
 export function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
   const headers = new Headers(init.headers);
-  headers.set("Cache-Control", "no-store");
+  if (!headers.has("Cache-Control")) {
+    headers.set("Cache-Control", "no-store");
+  }
   headers.set("Content-Type", "application/json; charset=utf-8");
   headers.set("Referrer-Policy", "no-referrer");
   headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");

@@ -4,11 +4,12 @@ import {
   advanceDeploymentAssetsFromRelease,
   finishDeployment,
   parseDeployInput,
-  parseJobTokenInput,
+  parseFinishInput,
   parseUpgradeInput,
   startDeployment,
   startUpgrade,
 } from "./deploy";
+import { readInstallDeploymentCount, recordDeploymentEvent } from "./deployment-stats";
 import { errorResponse, InstallerError, jsonResponse } from "./errors";
 import {
   createAuthorizationUrl,
@@ -34,6 +35,7 @@ import {
   type OAuthStatePayload,
 } from "./session";
 import { discoverUpgrades } from "./upgrade";
+import { parseSubscribeInput, subscribeNewsletter, unsubscribeNewsletter } from "./subscribers";
 
 const OAUTH_STATE_TTL_SECONDS = 10 * 60;
 const DEFAULT_SESSION_TTL_SECONDS = 30 * 60;
@@ -205,7 +207,10 @@ export async function handleInstallerRequest(
       "Access-Control-Allow-Methods": "GET, OPTIONS",
     };
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: corsHeaders });
+      return new Response(null, {
+        status: 204,
+        headers: { ...corsHeaders, "Access-Control-Max-Age": "86400" },
+      });
     }
     let releaseVersion: string | null = null;
     try {
@@ -217,6 +222,32 @@ export async function handleInstallerRequest(
     return jsonResponse(
       { ok: true, service: "yoyi-installer", releaseVersion },
       { headers: corsHeaders },
+    );
+  }
+
+  if (url.pathname === "/api/stats") {
+    const corsHeaders: Record<string, string> = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, OPTIONS",
+    };
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: { ...corsHeaders, "Access-Control-Max-Age": "86400" },
+      });
+    }
+    if (request.method !== "GET") {
+      return errorResponse(new InstallerError("METHOD_NOT_ALLOWED", "HTTP method not allowed.", 405));
+    }
+    const deploymentCount = await readInstallDeploymentCount(env);
+    return jsonResponse(
+      { ok: true, deploymentCount },
+      {
+        headers: {
+          ...corsHeaders,
+          "Cache-Control": deploymentCount !== null ? "public, max-age=60, s-maxage=60" : "no-store",
+        },
+      },
     );
   }
 
@@ -242,14 +273,18 @@ export async function handleInstallerRequest(
     if (url.pathname === "/api/session") {
       requireMethod(request, "GET");
       requireSameOriginGet(request, installerOrigin);
-      const manifest = await loadReleaseManifest(env, request.url).catch(() => null);
-      const session = await readAuthSession(request, env);
+      const [manifest, session, deploymentCount] = await Promise.all([
+        loadReleaseManifest(env, request.url).catch(() => null),
+        readAuthSession(request, env),
+        readInstallDeploymentCount(env),
+      ]);
       const oauthReady = isOAuthReady(env, installerOrigin);
       if (!session) {
         return jsonResponse({
           ok: true,
           authenticated: false,
           oauthReady,
+          deploymentCount,
           release: manifest ? { id: manifest.release.id, version: manifest.release.version, totalAssets: manifest.assets.totalFiles, workerBytes: manifest.worker.size } : null,
         });
       }
@@ -262,6 +297,7 @@ export async function handleInstallerRequest(
         csrfToken: session.csrfToken,
         accounts,
         expiresAt: session.expiresAt,
+        deploymentCount,
         release: manifest ? { id: manifest.release.id, version: manifest.release.version, totalAssets: manifest.assets.totalFiles, workerBytes: manifest.worker.size } : null,
       });
     }
@@ -404,14 +440,14 @@ export async function handleInstallerRequest(
       return jsonResponse(step);
     }
 
-    // 7. Finish deployment or upgrade (immediately revoke OAuth token & clear session cookies server-side)
+    // 7. Finish deployment or upgrade (record stats/audit & immediately revoke OAuth token server-side)
     if (url.pathname === "/api/deploy/finish") {
       requireMethod(request, "POST");
       requireSameOrigin(request, installerOrigin);
       const session = await requireAuthSession(request, env);
       await requireCsrf(request, session);
-      const jobToken = parseJobTokenInput(await readJsonRequest(request));
-      const result = await finishDeployment({
+      const { jobToken, locale } = parseFinishInput(await readJsonRequest(request));
+      const { jobId, ...result } = await finishDeployment({
         env,
         requestUrl: request.url,
         accessToken: session.accessToken,
@@ -419,14 +455,21 @@ export async function handleInstallerRequest(
         jobToken,
         fetcher,
       });
-      let tokenRevoked = false;
-      try {
-        tokenRevoked = await revokeAccessToken(oauthConfig(env, installerOrigin), session.accessToken, fetcher);
-      } catch {
-        // Best-effort server-side revocation
-      }
+      const [stats, tokenRevoked] = await Promise.all([
+        recordDeploymentEvent({
+          env,
+          request,
+          action: result.upgraded ? "upgrade" : "install",
+          idempotencyKey: result.upgraded ? jobId : result.deploymentId,
+          email: session.email,
+          locale,
+          releaseVersion: result.version,
+          secret: env.SESSION_SECRET,
+        }),
+        revokeAccessToken(oauthConfig(env, installerOrigin), session.accessToken, fetcher).catch(() => false),
+      ]);
       return jsonWithCookies(
-        { ...result, tokenRevoked },
+        { ...result, tokenRevoked, deploymentCount: stats.deploymentCount },
         [clearCookieHeader(AUTH_SESSION_COOKIE, secure), clearCookieHeader(OAUTH_STATE_COOKIE, secure)],
       );
     }
@@ -477,7 +520,45 @@ export async function handleInstallerRequest(
       return jsonResponse(step);
     }
 
-    // 10. Reject unknown API / OAuth paths explicitly instead of falling through to static assets
+    // 10. Optional product & release newsletter subscription (works after post-deploy OAuth revocation)
+    if (url.pathname === "/api/subscribe") {
+      requireMethod(request, "POST");
+      requireSameOrigin(request, installerOrigin);
+      const input = parseSubscribeInput(await readJsonRequest(request));
+      const manifest = await loadReleaseManifest(env, request.url).catch(() => null);
+      const result = await subscribeNewsletter({
+        env,
+        request,
+        input,
+        releaseVersion: manifest?.release.version ?? null,
+      });
+      return jsonResponse(result);
+    }
+
+    // 11. One-click email unsubscribe endpoint
+    if (url.pathname === "/api/unsubscribe") {
+      requireMethod(request, "GET");
+      const email = url.searchParams.get("email") ?? "";
+      const token = url.searchParams.get("token") ?? "";
+      const result = await unsubscribeNewsletter({ env, email, token });
+      if ((request.headers.get("Accept") ?? "").includes("application/json")) {
+        return jsonResponse(result);
+      }
+      const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>YOYI — Unsubscribed</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;background:#0d1015;color:#eef1f6;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px}.box{max-width:440px;background:#141820;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:28px;text-align:center}h1{font-size:18px;margin:0 0 10px}p{font-size:14px;color:#939ba8;line-height:1.6;margin:0 0 18px}a{color:#30d158;text-decoration:none;font-weight:600;font-size:14px}</style></head><body><div class="box"><h1>已取消订阅 / Unsubscribed</h1><p>你已成功退订 YOYI 更新与新产品邮件通知。<br/>You have been removed from YOYI release &amp; product updates.</p><a href="https://hiyoyi.com">返回 hiyoyi.com</a></div></body></html>`;
+      return new Response(html, {
+        status: 200,
+        headers: {
+          "Cache-Control": "no-store",
+          "Content-Type": "text/html; charset=utf-8",
+          "Referrer-Policy": "no-referrer",
+          "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "DENY",
+        },
+      });
+    }
+
+    // 12. Reject unknown API / OAuth paths explicitly instead of falling through to static assets
     if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/oauth/")) {
       throw new InstallerError("NOT_FOUND", "Endpoint not found.", 404);
     }

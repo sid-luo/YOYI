@@ -6,6 +6,8 @@ import { CloudflareApiError } from "../src/cloudflare-api";
 import { parseDeployInput, validateApiSecretStrength } from "../src/deploy";
 import { createAuthorizationUrl, exchangeAuthorizationCode, normalizeOAuthScopes } from "../src/oauth";
 import { AUTH_SESSION_COOKIE, sealCookie } from "../src/session";
+import { readInstallDeploymentCount, recordDeploymentEvent } from "../src/deployment-stats";
+import { computeUnsubscribeToken } from "../src/subscribers";
 import { releaseAnnotation } from "../src/upgrade";
 
 const PUBLIC_ROOT = path.resolve(__dirname, "../public");
@@ -593,5 +595,391 @@ describe("YOYI Quick Installer", () => {
     expect(unknownApi.headers.get("Content-Type")).toContain("application/json");
     const unknownOAuth = await handleInstallerRequest(new Request(`${ORIGIN}/oauth/does-not-exist`), env);
     expect(unknownOAuth.status).toBe(404);
+  });
+
+  it("records install & upgrade audit events idempotently in D1 while exposing install-only count on /api/stats", async () => {
+    interface StoredEvent {
+      event_id: string;
+      action: string;
+      oauth_email: string;
+      ip_address: string;
+      locale: string;
+      release_version: string;
+      completed_at: number;
+    }
+    const rows = new Map<string, StoredEvent>();
+    let failWrites = false;
+
+    const mockDb = {
+      prepare(sql: string) {
+        let bound: unknown[] = [];
+        return {
+          bind(...args: unknown[]) {
+            bound = args;
+            return this;
+          },
+          async first<T>() {
+            if (sql.includes("COUNT(*)") && sql.includes("action = 'install'")) {
+              let count = 0;
+              for (const row of rows.values()) {
+                if (row.action === "install") count += 1;
+              }
+              return { deployment_count: count } as T;
+            }
+            return null;
+          },
+          async run() {
+            if (failWrites) throw new Error("D1 unavailable");
+            if (sql.startsWith("INSERT OR IGNORE INTO deployment_events")) {
+              const [event_id, action, oauth_email, ip_address, locale, release_version, completed_at] = bound as [
+                string,
+                string,
+                string,
+                string,
+                string,
+                string,
+                number,
+              ];
+              if (!rows.has(event_id)) {
+                rows.set(event_id, {
+                  event_id,
+                  action,
+                  oauth_email,
+                  ip_address,
+                  locale,
+                  release_version,
+                  completed_at,
+                });
+              }
+            }
+            return { success: true };
+          },
+        };
+      },
+    } as unknown as D1Database;
+
+    // 1. Without D1 binding: graceful null count + no-store
+    const noDbStats = await handleInstallerRequest(new Request(`${ORIGIN}/api/stats`), makeEnv());
+    expect(noDbStats.status).toBe(200);
+    expect(noDbStats.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(noDbStats.headers.get("Cache-Control")).toBe("no-store");
+    expect(await noDbStats.json()).toEqual({ ok: true, deploymentCount: null });
+
+    // 2. With D1 binding: OPTIONS 204, POST 405, initial GET 0 with 60s cache
+    const envWithDb: Env = { ...makeEnv(), DEPLOYMENT_STATS_DB: mockDb };
+    const preflight = await handleInstallerRequest(new Request(`${ORIGIN}/api/stats`, { method: "OPTIONS" }), envWithDb);
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    const postStats = await handleInstallerRequest(new Request(`${ORIGIN}/api/stats`, { method: "POST" }), envWithDb);
+    expect(postStats.status).toBe(405);
+    const initialStats = await handleInstallerRequest(new Request(`${ORIGIN}/api/stats`), envWithDb);
+    expect(initialStats.status).toBe(200);
+    expect(initialStats.headers.get("Cache-Control")).toBe("public, max-age=60, s-maxage=60");
+    expect(await initialStats.json()).toEqual({ ok: true, deploymentCount: 0 });
+
+    // 3. Record install event + verify idempotent replay does not double-count
+    const installReq = new Request(`${ORIGIN}/api/deploy/finish`, {
+      method: "POST",
+      headers: { "CF-Connecting-IP": "203.0.113.42", "Accept-Language": "zh-CN,zh;q=0.9" },
+    });
+    const firstInstall = await recordDeploymentEvent({
+      env: envWithDb,
+      request: installReq,
+      action: "install",
+      idempotencyKey: "yoyi-install-AAAAAAAAAAAAAAAAAAAAAA",
+      email: "Alice@Example.com",
+      locale: "zh",
+      releaseVersion: "20261217",
+      secret: SESSION_SECRET,
+      completedAt: 1766200000000,
+    });
+    expect(firstInstall).toEqual({ recorded: true, deploymentCount: 1 });
+
+    const duplicateInstall = await recordDeploymentEvent({
+      env: envWithDb,
+      request: installReq,
+      action: "install",
+      idempotencyKey: "yoyi-install-AAAAAAAAAAAAAAAAAAAAAA",
+      email: "Alice@Example.com",
+      locale: "zh",
+      releaseVersion: "20261217",
+      secret: SESSION_SECRET,
+      completedAt: 1766200005000,
+    });
+    expect(duplicateInstall).toEqual({ recorded: true, deploymentCount: 1 });
+
+    // 4. Record two distinct upgrade events: tracked separately, never inflate public install count
+    const upgradeReq = new Request(`${ORIGIN}/api/deploy/finish`, {
+      method: "POST",
+      headers: { "CF-Connecting-IP": "2001:db8::9", "Accept-Language": "en-US,en;q=0.9" },
+    });
+    const firstUpgrade = await recordDeploymentEvent({
+      env: envWithDb,
+      request: upgradeReq,
+      action: "upgrade",
+      idempotencyKey: "upgrade-job-id-1",
+      email: "alice@example.com",
+      locale: "en",
+      releaseVersion: "20261221",
+      secret: SESSION_SECRET,
+      completedAt: 1766210000000,
+    });
+    expect(firstUpgrade).toEqual({ recorded: true, deploymentCount: 1 });
+
+    const secondUpgrade = await recordDeploymentEvent({
+      env: envWithDb,
+      request: upgradeReq,
+      action: "upgrade",
+      idempotencyKey: "upgrade-job-id-2",
+      email: "alice@example.com",
+      locale: "en",
+      releaseVersion: "20261225",
+      secret: SESSION_SECRET,
+      completedAt: 1766220000000,
+    });
+    expect(secondUpgrade).toEqual({ recorded: true, deploymentCount: 1 });
+
+    expect(rows.size).toBe(3);
+    const stored = [...rows.values()];
+    expect(stored.filter((r) => r.action === "install")).toHaveLength(1);
+    expect(stored.filter((r) => r.action === "upgrade")).toHaveLength(2);
+    expect(stored[0]?.oauth_email).toBe("alice@example.com");
+    expect(stored[0]?.ip_address).toBe("203.0.113.42");
+    expect(stored[0]?.locale).toBe("zh");
+    expect(stored[1]?.ip_address).toBe("2001:db8::9");
+    expect(stored[1]?.locale).toBe("en");
+
+    // 5. Public /api/stats and /api/session reflect install-only count (1) and never leak emails or IPs
+    const statsRes = await handleInstallerRequest(new Request(`${ORIGIN}/api/stats`), envWithDb);
+    const statsBody = await statsRes.text();
+    expect(JSON.parse(statsBody)).toEqual({ ok: true, deploymentCount: 1 });
+    expect(statsBody).not.toContain("alice@example.com");
+    expect(statsBody).not.toContain("203.0.113.42");
+
+    const sessionRes = await handleInstallerRequest(new Request(`${ORIGIN}/api/session`), envWithDb);
+    const sessionJson = (await sessionRes.json()) as { deploymentCount: number };
+    expect(sessionJson.deploymentCount).toBe(1);
+
+    // 6. Database write errors fail open without crashing
+    failWrites = true;
+    const degraded = await recordDeploymentEvent({
+      env: envWithDb,
+      request: installReq,
+      action: "install",
+      idempotencyKey: "yoyi-install-BBBBBBBBBBBBBBBBBBBBBB",
+      email: "bob@example.com",
+      releaseVersion: "20261217",
+      secret: SESSION_SECRET,
+    });
+    expect(degraded.recorded).toBe(false);
+    expect(await readInstallDeploymentCount(envWithDb)).toBe(1);
+  });
+
+  it("handles optional post-deploy newsletter subscription, deduplication, rate limiting, honeypot, and unsubscribe", async () => {
+    interface SubscriberRow {
+      email: string;
+      locale: string;
+      source: string;
+      release_version: string;
+      ip_address: string;
+      unsubscribe_token: string;
+      status: string;
+      subscribed_at: number;
+      updated_at: number;
+    }
+    const rows = new Map<string, SubscriberRow>();
+    const mockDb = {
+      prepare(sql: string) {
+        let params: unknown[] = [];
+        return {
+          bind(...args: unknown[]) {
+            params = args;
+            return this;
+          },
+          async first<T = Record<string, unknown>>(): Promise<T | null> {
+            if (sql.includes("COUNT(*) AS cnt")) {
+              const [ip, since] = params as [string, number];
+              let cnt = 0;
+              for (const row of rows.values()) {
+                if (row.ip_address === ip && row.updated_at >= since) cnt += 1;
+              }
+              return { cnt } as T;
+            }
+            if (sql.includes("SELECT status FROM newsletter_subscribers")) {
+              const [email] = params as [string];
+              const row = rows.get(email);
+              return row ? ({ status: row.status } as T) : null;
+            }
+            return null;
+          },
+          async run() {
+            if (sql.startsWith("INSERT INTO newsletter_subscribers")) {
+              const [email, locale, source, releaseVersion, ip, token, subscribedAt, updatedAt] = params as [
+                string,
+                string,
+                string,
+                string,
+                string,
+                string,
+                number,
+                number,
+              ];
+              const prev = rows.get(email);
+              rows.set(email, {
+                email,
+                locale,
+                source,
+                release_version: releaseVersion,
+                ip_address: ip,
+                unsubscribe_token: token,
+                status: "active",
+                subscribed_at: prev ? prev.subscribed_at : subscribedAt,
+                updated_at: updatedAt,
+              });
+              return { success: true };
+            }
+            if (sql.startsWith("UPDATE newsletter_subscribers SET status = 'unsubscribed'")) {
+              const [updatedAt, email] = params as [number, string];
+              const prev = rows.get(email);
+              if (prev) {
+                prev.status = "unsubscribed";
+                prev.updated_at = updatedAt;
+              }
+              return { success: true };
+            }
+            throw new Error(`Unexpected SQL: ${sql}`);
+          },
+        };
+      },
+    } as unknown as D1Database;
+
+    const env: Env = { ...makeEnv(), DEPLOYMENT_STATS_DB: mockDb };
+
+    // 1. Cross-origin blocked
+    const crossRes = await handleInstallerRequest(
+      new Request(`${ORIGIN}/api/subscribe`, {
+        method: "POST",
+        headers: { Origin: "https://evil.example", "Content-Type": "application/json" },
+        body: JSON.stringify({ email: "user@example.com" }),
+      }),
+      env,
+    );
+    expect(crossRes.status).toBe(403);
+
+    // 2. Invalid email rejected
+    const badEmailRes = await handleInstallerRequest(
+      new Request(`${ORIGIN}/api/subscribe`, {
+        method: "POST",
+        headers: { Origin: ORIGIN, "Content-Type": "application/json" },
+        body: JSON.stringify({ email: "not-an-email" }),
+      }),
+      env,
+    );
+    expect(badEmailRes.status).toBe(400);
+
+    // 3. Honeypot silently ignored without inserting
+    const botRes = await handleInstallerRequest(
+      new Request(`${ORIGIN}/api/subscribe`, {
+        method: "POST",
+        headers: { Origin: ORIGIN, "Content-Type": "application/json" },
+        body: JSON.stringify({ email: "bot@example.com", website: "https://spam.example" }),
+      }),
+      env,
+    );
+    expect(botRes.status).toBe(200);
+    expect(rows.has("bot@example.com")).toBe(false);
+
+    // 4. First valid subscribe succeeds (works without OAuth cookie after token revocation)
+    const sub1 = await handleInstallerRequest(
+      new Request(`${ORIGIN}/api/subscribe`, {
+        method: "POST",
+        headers: {
+          Origin: ORIGIN,
+          "Content-Type": "application/json",
+          "CF-Connecting-IP": "203.0.113.10",
+        },
+        body: JSON.stringify({ email: "  Friend@Example.COM ", locale: "zh", source: "install_done" }),
+      }),
+      env,
+    );
+    expect(sub1.status).toBe(200);
+    expect(await sub1.json()).toEqual({ ok: true, subscribed: true, alreadySubscribed: false });
+    expect(rows.get("friend@example.com")?.status).toBe("active");
+    expect(rows.get("friend@example.com")?.locale).toBe("zh");
+
+    // 5. Duplicate subscribe is idempotent and reports alreadySubscribed=true
+    const sub2 = await handleInstallerRequest(
+      new Request(`${ORIGIN}/api/subscribe`, {
+        method: "POST",
+        headers: {
+          Origin: ORIGIN,
+          "Content-Type": "application/json",
+          "CF-Connecting-IP": "203.0.113.10",
+        },
+        body: JSON.stringify({ email: "friend@example.com", locale: "en", source: "upgrade_done" }),
+      }),
+      env,
+    );
+    expect(sub2.status).toBe(200);
+    expect(await sub2.json()).toEqual({ ok: true, subscribed: true, alreadySubscribed: true });
+    expect(rows.get("friend@example.com")?.locale).toBe("en");
+
+    // 6. Unsubscribe rejects forged token and honors valid HMAC token
+    const badUnsub = await handleInstallerRequest(
+      new Request(`${ORIGIN}/api/unsubscribe?email=friend%40example.com&token=forged-token`, {
+        headers: { Accept: "application/json" },
+      }),
+      env,
+    );
+    expect(badUnsub.status).toBe(403);
+
+    const validToken = await computeUnsubscribeToken("friend@example.com", SESSION_SECRET);
+    const goodUnsub = await handleInstallerRequest(
+      new Request(`${ORIGIN}/api/unsubscribe?email=friend%40example.com&token=${encodeURIComponent(validToken)}`, {
+        headers: { Accept: "application/json" },
+      }),
+      env,
+    );
+    expect(goodUnsub.status).toBe(200);
+    expect(rows.get("friend@example.com")?.status).toBe("unsubscribed");
+
+    // 7. Re-subscribing reactivates cleanly with alreadySubscribed=false
+    const subAgain = await handleInstallerRequest(
+      new Request(`${ORIGIN}/api/subscribe`, {
+        method: "POST",
+        headers: {
+          Origin: ORIGIN,
+          "Content-Type": "application/json",
+          "CF-Connecting-IP": "203.0.113.10",
+        },
+        body: JSON.stringify({ email: "friend@example.com", locale: "zh", source: "install_done" }),
+      }),
+      env,
+    );
+    expect(subAgain.status).toBe(200);
+    expect(await subAgain.json()).toEqual({ ok: true, subscribed: true, alreadySubscribed: false });
+    expect(rows.get("friend@example.com")?.status).toBe("active");
+
+    // 8. Rate limit triggers 429 after 10 unique active submissions from same IP within window
+    for (let i = 0; i < 9; i += 1) {
+      const r = await handleInstallerRequest(
+        new Request(`${ORIGIN}/api/subscribe`, {
+          method: "POST",
+          headers: { Origin: ORIGIN, "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.10" },
+          body: JSON.stringify({ email: `u${i}@example.com` }),
+        }),
+        env,
+      );
+      expect(r.status).toBe(200);
+    }
+    const limited = await handleInstallerRequest(
+      new Request(`${ORIGIN}/api/subscribe`, {
+        method: "POST",
+        headers: { Origin: ORIGIN, "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.10" },
+        body: JSON.stringify({ email: "overflow@example.com" }),
+      }),
+      env,
+    );
+    expect(limited.status).toBe(429);
   });
 });

@@ -106,6 +106,7 @@ export interface FinishedDeployment {
   pagesProjectName: string;
   version: string;
   deploymentId: string;
+  jobId: string;
   upgraded?: true;
 }
 
@@ -221,6 +222,13 @@ export function parseJobTokenInput(value: unknown): string {
     throw new InstallerError("DEPLOY_JOB_INVALID", "Invalid deployment job token.", 400);
   }
   return obj.jobToken;
+}
+
+export function parseFinishInput(value: unknown): { jobToken: string; locale?: "zh" | "en" } {
+  const jobToken = parseJobTokenInput(value);
+  const obj = asObj(value);
+  const locale = obj?.locale === "zh" || obj?.locale === "en" ? obj.locale : undefined;
+  return locale ? { jobToken, locale } : { jobToken };
 }
 
 function parseUploadJwt(jwt: string): { singleAssetUploads: boolean; expiresAt: number | null } {
@@ -609,6 +617,7 @@ export async function finishDeployment(options: {
       pagesProjectName: job.upgrade.projectName,
       version: manifest.release.version,
       deploymentId: job.deploymentId,
+      jobId: job.jobId,
     };
   }
 
@@ -649,5 +658,6 @@ export async function finishDeployment(options: {
     pagesProjectName: bridge.projectName,
     version: manifest.release.version,
     deploymentId: job.deploymentId,
+    jobId: job.jobId,
   };
 }

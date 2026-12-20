@@ -165,7 +165,7 @@
       priv_li1: "user-details.read：用于显示当前授权的 Cloudflare 账号列表供你选择。",
       priv_li2: "workers-scripts.admin：用于在你选定的账号中创建、部署或无损升级你的 YOYI Worker（Cloudflare 要求创建全新 Worker 需此权限）。",
       priv_li3: "page.write：用于自动创建一个独立的 *.pages.dev 入口并安全绑定至你的 YOYI Worker。",
-      priv_p3: "OAuth 访问令牌仅使用高强度 AES-GCM 加密存放在有效期最长 30 分钟的 __Host- HttpOnly 会话 Cookie 中，服务器端不写入任何数据库或持久日志；部署完成后会自动立即撤销本次 OAuth 令牌。你的管理员密码（API_SECRET）仅直接写入你自己的 Worker 环境变量，安装站不保留副本。",
+      priv_p3: "OAuth 访问令牌仅使用高强度 AES-GCM 加密存放在有效期最长 30 分钟的 __Host- HttpOnly 会话 Cookie 中，服务器端不写入任何数据库或持久日志；部署完成后会自动立即撤销本次 OAuth 令牌。你的管理员密码（API_SECRET）仅直接写入你自己的 Worker 环境变量，安装站不保留副本。部署完成后页面提供完全可选的更新订阅，仅在你主动填写邮箱并点击订阅时保存该邮箱用于发送重要版本更新与后续新产品消息，随时可一键退订。",
       priv_h3: "3. 官网与在线演示（零追踪）",
       priv_p4: "YOYI 官网与纯静态在线 Demo 均为零后端纯静态页面，不加载任何第三方广告或统计追踪脚本，也不向任何外部服务器发送用户数据。浏览器本地 localStorage 仅用于记住你选择的外观主题与语言偏好。",
       priv_h4: "4. 非医疗器械免责声明",
@@ -328,7 +328,7 @@
       priv_li1: "user-details.read: lists your authorized Cloudflare accounts so you can choose where to deploy.",
       priv_li2: "workers-scripts.admin: creates, deploys, or safely upgrades your YOYI Worker in your selected account (required by Cloudflare to create new Workers).",
       priv_li3: "page.write: creates a clean *.pages.dev entry point bound directly to your YOYI Worker.",
-      priv_p3: "Access tokens are AES-GCM encrypted inside a short-lived (max 30 min) __Host- HttpOnly cookie with zero server-side persistence, and are revoked automatically as soon as deployment finishes. Your API_SECRET is written directly into your own Worker environment and never stored by the installer.",
+      priv_p3: "Access tokens are AES-GCM encrypted inside a short-lived (max 30 min) __Host- HttpOnly cookie with zero server-side persistence, and are revoked automatically as soon as deployment finishes. Your API_SECRET is written directly into your own Worker environment and never stored by the installer. After deployment, an optional newsletter box lets you subscribe to release and product updates—your email is only stored if you actively choose to subscribe, and every email supports one-click unsubscribe.",
       priv_h3: "3. Website & Live Demo (Zero Tracking)",
       priv_p4: "This website and the static Live Demo are 100% static assets with zero third-party analytics, ads, or external CDNs. Browser localStorage is only used locally to remember your chosen theme and language.",
       priv_h4: "4. Non-Medical Disclaimer",
@@ -362,6 +362,7 @@
   let lang = detectLang();
   let theme = detectTheme();
   let stageTheme = "midnight";
+  let deploymentCount = null;
   const pageKind = document.body.getAttribute("data-page") || "home";
   const assetPrefix = pageKind === "home" ? "./assets" : "../assets";
 
@@ -425,6 +426,54 @@
     updateStageImage(true);
   }
 
+  function renderDeployStat() {
+    const el = document.getElementById("heroDeployStat");
+    const textEl = document.getElementById("heroDeployStatText");
+    if (!el || !textEl) return;
+    if (!Number.isSafeInteger(deploymentCount) || deploymentCount <= 0) {
+      el.classList.add("hidden");
+      textEl.textContent = "";
+      return;
+    }
+    const formatted = new Intl.NumberFormat(lang === "zh" ? "zh-CN" : "en-US").format(deploymentCount);
+    const strong = document.createElement("strong");
+    strong.textContent = formatted;
+    textEl.textContent = "";
+    if (lang === "zh") {
+      textEl.append("已帮助 ", strong, " 位朋友成功部署 YOYI 啦！");
+    } else {
+      textEl.append("Helped ", strong, deploymentCount === 1 ? " friend deploy YOYI!" : " friends deploy YOYI!");
+    }
+    el.classList.remove("hidden");
+  }
+
+  async function loadDeploymentStats() {
+    if (pageKind !== "home" || !document.getElementById("heroDeployStat")) return;
+    const base = typeof CFG.statsUrl === "string" && CFG.statsUrl
+      ? CFG.statsUrl
+      : `${String(CFG.installUrl || "https://install.hiyoyi.com").replace(/\/+$/, "")}/api/stats`;
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 4000) : null;
+    try {
+      const res = await fetch(base, {
+        method: "GET",
+        mode: "cors",
+        credentials: "omit",
+        ...(controller ? { signal: controller.signal } : {}),
+      });
+      if (!res.ok) return;
+      const data = await res.json().catch(() => null);
+      if (data && data.ok === true && Number.isSafeInteger(data.deploymentCount) && data.deploymentCount > 0) {
+        deploymentCount = data.deploymentCount;
+        renderDeployStat();
+      }
+    } catch {
+      // Silently ignore network/timeout errors to keep homepage pristine
+    } finally {
+      if (timer !== null) clearTimeout(timer);
+    }
+  }
+
   function applyLang(next) {
     lang = next === "zh" ? "zh" : "en";
     const dict = I18N[lang];
@@ -440,6 +489,7 @@
       if (k && dict[k] !== undefined) el.setAttribute("aria-label", dict[k]);
     });
     updateLocaleImages();
+    renderDeployStat();
     try { localStorage.setItem("yoyi_site_lang", lang); } catch {}
   }
 
@@ -498,5 +548,6 @@
 
     initGuidesTabs();
     initLightbox();
+    loadDeploymentStats();
   });
 })();

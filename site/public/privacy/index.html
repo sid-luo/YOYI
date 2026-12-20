@@ -69,7 +69,7 @@
           <li data-i18n="priv_li2">workers-scripts.admin：用于在你选定的账号中创建、部署或无损升级你的 YOYI Worker（Cloudflare 要求创建全新 Worker 需此权限）。</li>
           <li data-i18n="priv_li3">page.write：用于自动创建一个独立的 *.pages.dev 入口并安全绑定至你的 YOYI Worker。</li>
         </ul>
-        <p data-i18n="priv_p3">OAuth 访问令牌仅使用高强度 AES-GCM 加密存放在有效期最长 30 分钟的 __Host- HttpOnly 会话 Cookie 中，服务器端不写入任何数据库或持久日志；部署完成后会自动立即撤销本次 OAuth 令牌。你的管理员密码（API_SECRET）仅直接写入你自己的 Worker 环境变量，安装站不保留副本。</p>
+        <p data-i18n="priv_p3">OAuth 访问令牌仅使用高强度 AES-GCM 加密存放在有效期最长 30 分钟的 __Host- HttpOnly 会话 Cookie 中，服务器端不写入任何数据库或持久日志；部署完成后会自动立即撤销本次 OAuth 令牌。你的管理员密码（API_SECRET）仅直接写入你自己的 Worker 环境变量，安装站不保留副本。部署完成后页面提供完全可选的更新订阅，仅在你主动填写邮箱并点击订阅时保存该邮箱用于发送重要版本更新与后续新产品消息，随时可一键退订。</p>
 
         <h2 data-i18n="priv_h3">3. 官网与在线演示（零追踪）</h2>
         <p data-i18n="priv_p4">YOYI 官网与纯静态在线 Demo 均为零后端纯静态页面，不加载任何第三方广告或统计追踪脚本，也不向任何外部服务器发送用户数据。浏览器本地 localStorage 仅用于记住你选择的外观主题与语言偏好。</p>
@@ -98,6 +98,6 @@
   </footer>
 
   <script src="../site-config.js?v=20261218a"></script>
-  <script src="../app.js?v=20261218d" defer></script>
+  <script src="../app.js?v=20261221b" defer></script>
 </body>
 </html>

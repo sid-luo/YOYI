@@ -157,6 +157,26 @@ img { max-width: 100%; height: auto; display: block; }
 .btn-primary:hover { opacity: .9; background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn-sm { height: 36px; padding: 0 .95rem; font-size: .86rem; border-radius: 8px; }
 
+.hero-deploy-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  margin: 0 0 1.05rem;
+  padding: .34rem .82rem;
+  border-radius: 999px;
+  font-size: .86rem;
+  font-weight: 500;
+  color: var(--text-soft);
+  background: var(--green-soft);
+  border: 1px solid color-mix(in srgb, var(--green) 28%, transparent);
+}
+.hero-deploy-stat.hidden { display: none; }
+.hero-deploy-stat strong {
+  color: var(--green);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 .hero-meta {
   display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.35rem;
   font-size: .86rem; color: var(--muted); font-variant-numeric: tabular-nums;
