@@ -120,7 +120,6 @@
   "col_low_high": "Niedrig / Hoch",
   "col_carbs_ins": "KH / Insulin",
   "quota_title": "Cloudflare-Nutzung & Speicher",
-  "one_click_aaps": "Token erzeugen",
   "test_push": "Test-Push senden",
   "save_alerts": "Alarme speichern",
   "create_token": "Token erstellen",
@@ -179,8 +178,6 @@
   "src_xdrip_title": "xDrip+ (REST API v1)",
   "src_xdrip_oneclick_lbl": "xDrip+ 1-Klick-Sync-URL",
   "src_aaps_title": "AndroidAPS / AAPS (NSClientV3)",
-  "src_aaps_provisioning": "Erstelle AAPS-Zugriffstoken...",
-  "src_aaps_done": "AAPS-Zugriffstoken erstellt & kopiert",
   "src_loop_title": "Loop / Trio / iAPS (iPhone)",
   "src_site_url_lbl": "Website-URL",
   "src_secret_lbl": "API Key / API_SECRET",
@@ -360,7 +357,6 @@
   "care_tip_meal": "Erfasst Mahlzeiten-Kohlenhydrate und Mahlzeiteninsulin gemeinsam für den Verlauf.",
   "care_tip_bg": "Erfasst blutige Messwerte zum Abgleich mit der Genauigkeit des CGM-Sensors.",
   "care_tip_note": "Für Sport, Krankheit, Sensor-/Katheterwechsel oder andere alltägliche Ereignisse.",
-  "src_aaps_token_empty": "Noch kein eigenes Zugriffstoken",
   "st_nav_about": "Version & Updates",
   "st_nav_about_sub": "Aktuelle Version & Upgrade",
   "st_badge_update": "Update",
@@ -410,7 +406,7 @@
   "st_nav_suger_rgb": "Suger RGB",
   "st_nav_suger_rgb_sub": "Glukoselampen koppeln & steuern",
   "srgb_title": "Suger RGB Verwaltung",
-  "srgb_desc": "Verwalte verbundene Suger RGB Glukoselampen mit Live-Status und Echtzeit-Konfigurationssync.",
+  "srgb_desc": "{brand} ist ein weiteres Open-Source-Hardwareprojekt desselben Autors – eine günstige, vielseitige Pixellampe zur Glukoseanzeige.",
   "srgb_link_title": "Dedizierter Suger RGB Verbindungslink",
   "srgb_link_note": "Egal ob öffentlich oder privat: Verwende auf Suger RGB immer diesen dedizierten Nur-Lese-Token-Link für Live-Steuerung und automatische Erkennung.",
   "srgb_locked_hint": "Entsperre zuerst mit dem Admin-API_SECRET, um den Link zu erzeugen und Lampen zu verwalten.",
@@ -456,5 +452,6 @@
   "srgb_saved_pending": "Gespeichert — synchronisiert beim nächsten Onlinegang (v{rev})",
   "srgb_saved_name": "Gerätename gespeichert",
   "srgb_deleted_ok": "Gerät aus Liste entfernt",
-  "srgb_field_night_desc": "Bleibt nachts im Zielbereich komplett dunkel und wechselt bei Hoch oder Tief auf eine klare Vollbild-Vollfarbe, die aus der Ferne sofort erkennbar ist."
+  "srgb_field_night_desc": "Bleibt nachts im Zielbereich komplett dunkel und wechselt bei Hoch oder Tief auf eine klare Vollbild-Vollfarbe, die aus der Ferne sofort erkennbar ist.",
+  "src_aaps_token_lbl": "Zugriffstoken (API_SECRET)"
 }

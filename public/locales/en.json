@@ -120,7 +120,6 @@
   "col_low_high": "Low / High",
   "col_carbs_ins": "Carbs / Insulin",
   "quota_title": "Cloudflare Usage & Storage",
-  "one_click_aaps": "Generate Token",
   "test_push": "Test Push",
   "save_alerts": "Save Alert Settings",
   "create_token": "Create Token",
@@ -179,8 +178,6 @@
   "src_xdrip_title": "xDrip+ (REST API v1)",
   "src_xdrip_oneclick_lbl": "xDrip+ 1-Click Sync URL",
   "src_aaps_title": "AndroidAPS / AAPS (NSClientV3)",
-  "src_aaps_provisioning": "Generating dedicated AAPS Access Token...",
-  "src_aaps_done": "AAPS Access Token generated & copied",
   "src_loop_title": "Loop / Trio / iAPS (iPhone)",
   "src_site_url_lbl": "Site URL",
   "src_secret_lbl": "API Key / API_SECRET",
@@ -360,7 +357,6 @@
   "care_tip_meal": "Logs both meal carbs and mealtime insulin together for reviewing post-meal curves.",
   "care_tip_bg": "Logs a fingerstick meter check to compare against your CGM sensor readings.",
   "care_tip_note": "Logs exercise, illness, sensor/site changes, or other everyday events affecting glucose.",
-  "src_aaps_token_empty": "No dedicated Access Token yet",
   "st_nav_about": "Version & Updates",
   "st_nav_about_sub": "Check latest release & upgrade",
   "st_badge_update": "Update",
@@ -410,7 +406,7 @@
   "st_nav_suger_rgb": "Suger RGB",
   "st_nav_suger_rgb_sub": "Glucose lamp pairing & remote control",
   "srgb_title": "Suger RGB Manager",
-  "srgb_desc": "Manage connected Suger RGB glucose lamps with live status and real-time config sync.",
+  "srgb_desc": "{brand} is another open-source hardware project by the author—a low-cost, versatile pixel lamp for displaying live glucose.",
   "srgb_link_title": "Dedicated Suger RGB Connection Link",
   "srgb_link_note": "Whether your site is Public or Private, always use this dedicated read-only Token link on Suger RGB to enable live lamp control and auto-discovery.",
   "srgb_locked_hint": "Unlock with your admin API_SECRET to generate the dedicated link and manage connected lamps.",
@@ -456,5 +452,6 @@
   "srgb_saved_pending": "Saved — will auto-sync when lamp comes online (v{rev})",
   "srgb_saved_name": "Device label saved",
   "srgb_deleted_ok": "Device removed from list",
-  "srgb_field_night_desc": "Stays completely dark at night when in range, and switches to a bright full-screen solid color on High or Low glucose so you can tell at a glance from across the room."
+  "srgb_field_night_desc": "Stays completely dark at night when in range, and switches to a bright full-screen solid color on High or Low glucose so you can tell at a glance from across the room.",
+  "src_aaps_token_lbl": "Access Token (API_SECRET)"
 }

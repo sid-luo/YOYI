@@ -50,7 +50,7 @@
 如果你已经让欧态/硅基直接上传到了 YOYI，想让另一台安卓手机或本机 xDrip+ 跟随看数：
 
 1. 在 xDrip+ → **设置 → 硬件数据源** 中选择 **Nightscout 跟踪器（Nightscout Follower）**；
-2. 在 **Nightscout 跟踪网址** 填入：`https://your-yoyi.pages.dev/`（若站点开启了私密保护，请改填 YOYI「设置 → 隐私与共享」生成的带 `token=` 地址或 `https://密码@域名/`）；
+2. 在 **Nightscout 跟踪网址** 填入：`https://your-yoyi.pages.dev/`（若站点开启了私密保护，请改填 YOYI「设置 → 隐私与分享」生成的带 `token=` 地址或 `https://密码@域名/`）；
 3. **重要防循环提醒**：开启跟随模式时，请务必确认 **云上传 → Nightscout 同步（REST-API）** 处于**关闭**状态，避免把刚拉下来的数据又传回去。
 
 ![xDrip+ 接入 YOYI 三步实拍](../assets/guides/xdrip-setup-steps.png)
@@ -67,18 +67,17 @@
 
 > **实测状态**：Pixel 7 真机 AndroidAPS 4.0.1 + Virtual Pump + OpenAPS SMB 全链路双向同步实测通过（详见 [三大闭环测试报告](../TEST_REPORT_CLOSED_LOOP.md)）。
 
-**第一步：在 YOYI 后台一键生成 AAPS 闭环配置与专属访问令牌**
+**第一步：在 YOYI 后台直接复制 AAPS 连接信息（无需额外生成令牌）**
 1. 解锁后进入 YOYI **设置 → 血糖数据源 → 点击「AAPS 闭环」**；
-2. 点击 **`Access Token (v3)`** 右侧的 **「生成令牌」**：YOYI 会立刻生成一条 AAPS 专用的 **`Access Token (v3)`**（如 `aaps-9k2m7p4x8q1z`）；
-3. 依次点击 **复制** 获取 **`Nightscout URL`** 与 **`Access Token (v3)`**：
+2. 依次点击 **复制** 获取 **`Nightscout URL`** 与 **`访问令牌（即 API_SECRET）`**（YOYI 原生支持直接使用你的管理员密码 `API_SECRET` 接入 NSClientV3，开箱即用）：
 
-![YOYI 后台：AAPS 闭环一键配置与 Access Token (v3) 页面](../assets/screenshots/settings-app-aaps-zh.png)
+![YOYI 后台：AAPS 闭环连接信息页面](../assets/screenshots/settings-app-aaps-zh.png)
 
 **第二步：在手机 AndroidAPS 4.0 中依次填入网址与访问令牌**
 1. 打开 AndroidAPS → 左上角菜单 → **配置 → 通讯 → 勾选 NSClientV3**；
 2. 点击 NSClientV3 展开卡片中的 **设置**；
 3. 点击 **Nightscout URL(网址)**，填入复制的主站网址 `https://your-yoyi.pages.dev`（**不要加 `/api/v1/`**）并点确定；
-4. 点击 **Nightscout 访问令牌**，将刚才在 YOYI 后台复制的 `Access Token (v3)`（如 `aaps-9k2m7p4x8q1z`）**在「在此输入密码」与「确认密码」两栏各粘贴一遍**并点确定；
+4. 点击 **Nightscout 访问令牌**，将刚才复制的 **`访问令牌（即 API_SECRET）`** **在「在此输入密码」与「确认密码」两栏各粘贴一遍**并点确定；
 5. 回到 **打开插件（NSClientV3）**，状态栏显示 **Connected / Synced**、且 YOYI 首页同步出 `IOB`、`COB`、闭环状态与未来虚线预测曲线即表示全链路跑通。
 
 ![AndroidAPS 4.0 接入 YOYI 四步实拍（含网址与访问令牌）](../assets/guides/aaps-setup-steps.png)
@@ -151,7 +150,7 @@ https://your-yoyi.pages.dev/pebble?units=mmol
 
 ### 一键分享给家人看糖（私密安全）
 
-1. 解锁后进入 **设置 → 隐私与共享**；
+1. 解锁后进入 **设置 → 隐私与分享**；
 2. 选择 **私密保护（推荐）**，陌生人即使拿到网址也无法查看；
 3. 点击 **生成家人只读链接**，把链接发到微信给家人点开即可实时看糖（页面打开瞬间会自动把 `?token=` 从地址栏抹除，避免截屏泄露，且只读不可误操作修改任何数据）。
 

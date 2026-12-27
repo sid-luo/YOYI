@@ -120,7 +120,6 @@
   "col_low_high": "Bajo / Alto",
   "col_carbs_ins": "Carbs / Insulina",
   "quota_title": "Uso y Almacenamiento Cloudflare",
-  "one_click_aaps": "Generar token",
   "test_push": "Enviar prueba",
   "save_alerts": "Guardar alertas",
   "create_token": "Crear token",
@@ -179,8 +178,6 @@
   "src_xdrip_title": "xDrip+ (REST API v1)",
   "src_xdrip_oneclick_lbl": "URL 1-clic de xDrip+",
   "src_aaps_title": "AndroidAPS / AAPS (NSClientV3)",
-  "src_aaps_provisioning": "Generando token de acceso AAPS...",
-  "src_aaps_done": "Token de acceso AAPS generado y copiado",
   "src_loop_title": "Loop / Trio / iAPS (iPhone)",
   "src_site_url_lbl": "URL del sitio",
   "src_secret_lbl": "API Key / API_SECRET",
@@ -360,7 +357,6 @@
   "care_tip_meal": "Registra juntos los carbohidratos y la insulina de una comida para revisar la tendencia.",
   "care_tip_bg": "Registra una medición capilar para compararla con la precisión del sensor CGM.",
   "care_tip_note": "Anota ejercicio, enfermedad, cambio de sensor o cualquier evento diario relevante.",
-  "src_aaps_token_empty": "Aún no se ha generado ningún token",
   "st_nav_about": "Versión y actualizaciones",
   "st_nav_about_sub": "Comprobar versión y actualizar",
   "st_badge_update": "Nueva",
@@ -410,7 +406,7 @@
   "st_nav_suger_rgb": "Suger RGB",
   "st_nav_suger_rgb_sub": "Conexión y control remoto",
   "srgb_title": "Gestión de Suger RGB",
-  "srgb_desc": "Administra tus lámparas de glucosa Suger RGB con estado en línea y sincronización en tiempo real.",
+  "srgb_desc": "{brand} es otro proyecto de hardware de código abierto del mismo autor: una lámpara píxel económica y versátil para mostrar la glucosa.",
   "srgb_link_title": "Enlace dedicado de Suger RGB",
   "srgb_link_note": "Tanto en modo público como privado, usa siempre este enlace dedicado con token de solo lectura en Suger RGB para habilitar el control en vivo y el descubrimiento automático.",
   "srgb_locked_hint": "Desbloquea con tu API_SECRET de administrador para generar el enlace dedicado y gestionar tus lámparas.",
@@ -456,5 +452,6 @@
   "srgb_saved_pending": "Guardado — se sincronizará al conectarse (v{rev})",
   "srgb_saved_name": "Nombre guardado",
   "srgb_deleted_ok": "Dispositivo eliminado de la lista",
-  "srgb_field_night_desc": "Permanece totalmente oscuro de noche en rango normal, y cambia a un color sólido brillante a pantalla completa en glucosa alta o baja para distinguirlo a distancia."
+  "srgb_field_night_desc": "Permanece totalmente oscuro de noche en rango normal, y cambia a un color sólido brillante a pantalla completa en glucosa alta o baja para distinguirlo a distancia.",
+  "src_aaps_token_lbl": "Token de acceso (API_SECRET)"
 }

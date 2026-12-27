@@ -120,23 +120,23 @@
       gi_fig1: "三步安装动态演示",
 
       gx_intro: "xDrip+ 支持用「一键粘贴地址」直接连接，无需分开填写密钥。",
-      gx_s1: "解锁进入 YOYI「设置 → 连接血糖数据」，选中第一张「xDrip+」卡片，一键复制带密钥的完整上传地址。",
+      gx_s1: "解锁进入 YOYI「设置 → 血糖数据源」，选中第一张「xDrip+」卡片，一键复制带密钥的完整上传地址。",
       gx_s2: "在手机 xDrip+ 中打开「设置 → 云端上传 → API 上传 (REST)」，开启「启用」与「启用 v1 REST API」。",
       gx_s3: "点击「基础网址」，粘贴刚才复制的一键地址并保存即可自动开始上传。",
       gx_fig_bg: "1. YOYI 后台对应页面",
       gx_fig_steps: "2. 手机端三步实拍",
       gx_fig_gif: "3. 手机操作动图演示",
 
-      ga_intro: "AndroidAPS（NSClientV3）通过 API v3 + 实时推送双向同步，推荐直接用 YOYI 后台生成的专用访问令牌。",
-      ga_s1: "解锁进入 YOYI「设置 → 连接血糖数据 → AAPS 闭环」，点击「一键配置 AAPS」，复制生成的专用访问令牌（Access Token）与主站网址。",
-      ga_s2: "在 AndroidAPS 中打开「配置生成器 → 同步 → NSClientV3」，点右上角齿轮进入设置。",
-      ga_s3: "在「NS 地址」填入主站网址（不要带 /api/v1/），在「NS 令牌 / 密钥」弹窗中连续两遍粘贴刚才复制的访问令牌并保存。",
-      ga_fig_bg: "1. YOYI 后台对应页面（含一键生成访问令牌）",
+      ga_intro: "AndroidAPS（NSClientV3）通过 API v3 + 实时推送双向同步，直接使用你的主站网址与管理员密码（API_SECRET）即可开箱直连，无需额外生成令牌。",
+      ga_s1: "解锁进入 YOYI「设置 → 血糖数据源 → AAPS 闭环」，直接复制主站网址与访问令牌（即 API_SECRET）。",
+      ga_s2: "在 AndroidAPS 中打开「配置 → 通讯 → NSClientV3」，点设置进入配置页。",
+      ga_s3: "在「Nightscout URL」填入主站网址（不要带 /api/v1/），在「Nightscout 访问令牌」弹窗中连续两遍粘贴访问令牌（API_SECRET）并保存。",
+      ga_fig_bg: "1. YOYI 后台对应页面（一键复制网址与访问令牌）",
       ga_fig_steps: "2. AndroidAPS 四步实拍（含令牌两遍确认）",
       ga_fig_gif: "3. AndroidAPS 连接动图演示",
 
       gl_intro: "iPhone 上的 Loop 与 YOYI 通过标准 Nightscout v1 协议完整兼容，支持血糖、闭环预测、碳水/大剂量与临时覆盖。",
-      gl_s1: "解锁进入 YOYI「设置 → 连接血糖数据 → Loop / Trio」，复制干净的主站网址与管理员密码（API_SECRET）。",
+      gl_s1: "解锁进入 YOYI「设置 → 血糖数据源 → Loop / Trio」，复制干净的主站网址与管理员密码（API_SECRET）。",
       gl_s2: "在 Loop 中打开「设置 → 服务 → 添加服务 → Nightscout」。",
       gl_s3: "分别粘贴主站网址（不要加 /api/v1/）和 API_SECRET，点击「登录」验证通过即可开始同步。",
       gl_fig_bg: "1. YOYI 后台对应页面",
@@ -144,14 +144,14 @@
       gl_fig_gif: "3. Loop 操作动图演示",
 
       gtr_intro: "iPhone 上的 Trio / iAPS 与 YOYI 深度适配，完整支持 oref1 闭环同步与防外部碳水双算过滤。",
-      gtr_s1: "在 YOYI「设置 → 连接血糖数据 → Loop / Trio」复制主站网址与 API_SECRET。",
+      gtr_s1: "在 YOYI「设置 → 血糖数据源 → Loop / Trio」复制主站网址与 API_SECRET。",
       gtr_s2: "在 Trio 中打开「设置 → 服务 → Nightscout」。",
       gtr_s3: "粘贴主站网址与 API_SECRET，点击「连接」并开启上传开关即可。",
       gtr_fig_steps: "1. iPhone Trio 三步实拍",
       gtr_fig_gif: "2. Trio 操作动图演示",
 
       gs_intro: "欧态（Ottai）、硅基动感以及其他支持 Nightscout 上传的 App，只需要干净的主站网址与 API_SECRET（无需自己拼接路径）。",
-      gs_s1: "解锁进入 YOYI「设置 → 连接血糖数据」，选中末位的「硅基 / 欧态 / 其他」卡片。",
+      gs_s1: "解锁进入 YOYI「设置 → 血糖数据源」，选中末位的「硅基 / 欧态 / 其他」卡片。",
       gs_s2: "分别复制干净的站点地址（例如 https://your-yoyi.pages.dev，末尾不要加 /api/v1/）和你的 API_SECRET。",
       gs_s3: "填入对应 App 的 Nightscout 上传设置并保存，几分钟内首页就会出现实时血糖曲线。",
       gs_fig_bg: "YOYI 后台对应页面（含填写防呆提示）",
@@ -283,23 +283,23 @@
       gi_fig1: "Three-step installation walkthrough",
 
       gx_intro: "xDrip+ connects with a single copy-paste URL that embeds your API secret.",
-      gx_s1: "Unlock YOYI, open Settings → Connect CGM Data, pick xDrip+, and copy the one-click REST URL.",
+      gx_s1: "Unlock YOYI, open Settings → Glucose Data Source, pick xDrip+, and copy the one-click REST URL.",
       gx_s2: "In xDrip+, open Settings → Cloud Upload → Nightscout Sync (REST-API) and turn on Enabled + Use v1 REST API.",
       gx_s3: "Tap Base URL, paste the copied URL, and save—readings start syncing automatically.",
       gx_fig_bg: "1. Matching screen in YOYI Settings",
       gx_fig_steps: "2. Real Android xDrip+ steps",
       gx_fig_gif: "3. Walkthrough animation",
 
-      ga_intro: "AndroidAPS (NSClientV3) syncs bidirectionally via API v3 + Socket.IO. Generate a dedicated Access Token in one click.",
-      ga_s1: "In YOYI Settings → Connect CGM Data → AAPS, click One-Click AAPS Setup to generate an Access Token and copy your base URL.",
+      ga_intro: "AndroidAPS (NSClientV3) syncs bidirectionally via API v3 + Socket.IO. Just paste your site URL and API_SECRET directly—no extra token generation step needed.",
+      ga_s1: "In YOYI Settings → Glucose Data Source → AAPS Loop, copy your Nightscout URL and Access Token (API_SECRET).",
       ga_s2: "In AndroidAPS, open Config Builder → Synchronization → NSClientV3 and tap the settings gear.",
-      ga_s3: "Enter your base URL (without /api/v1/), then enter the Access Token twice in the confirmation dialog and save.",
-      ga_fig_bg: "1. YOYI Settings (with one-click Access Token)",
+      ga_s3: "Enter your base URL (without /api/v1/), then enter your Access Token (API_SECRET) twice in the confirmation dialog and save.",
+      ga_fig_bg: "1. YOYI Settings (ready-to-copy URL & Access Token)",
       ga_fig_steps: "2. AndroidAPS four-step walkthrough (including token confirmation)",
       ga_fig_gif: "3. AndroidAPS animated demo",
 
       gl_intro: "Loop on iPhone connects natively over Nightscout v1—syncing SGVs, loop predictions, carbs/boluses, and Temporary Overrides.",
-      gl_s1: "In YOYI Settings → Connect CGM Data → Loop / Trio, copy your clean base URL and API_SECRET.",
+      gl_s1: "In YOYI Settings → Glucose Data Source → Loop / Trio, copy your clean base URL and API_SECRET.",
       gl_s2: "In Loop, open Settings → Services → Add Service → Nightscout.",
       gl_s3: "Paste your URL (without /api/v1/) and API_SECRET, then tap Login.",
       gl_fig_bg: "1. Matching screen in YOYI Settings",
@@ -307,14 +307,14 @@
       gl_fig_gif: "3. Loop animated demo",
 
       gtr_intro: "Trio / iAPS on iPhone works seamlessly with YOYI, including oref1 sync and strict anti-double-count external carb queries.",
-      gtr_s1: "Copy your base URL and API_SECRET from YOYI Settings → Connect CGM Data → Loop / Trio.",
+      gtr_s1: "Copy your base URL and API_SECRET from YOYI Settings → Glucose Data Source → Loop / Trio.",
       gtr_s2: "In Trio, open Settings → Services → Nightscout.",
       gtr_s3: "Paste your URL and API_SECRET, tap Connect, and enable uploads.",
       gtr_fig_steps: "1. iPhone Trio setup steps",
       gtr_fig_gif: "2. Trio animated demo",
 
       gs_intro: "Ottai, Sibionics, and other apps with standard Nightscout upload only need your clean site URL and API_SECRET.",
-      gs_s1: "Unlock YOYI, open Settings → Connect CGM Data, and select the last card (Ottai / Sibionics / Other).",
+      gs_s1: "Unlock YOYI, open Settings → Glucose Data Source, and select the last card (Ottai / Sibionics / Other).",
       gs_s2: "Copy your clean site URL (e.g. https://your-yoyi.pages.dev without /api/v1/) and your API_SECRET.",
       gs_s3: "Paste both into your CGM app’s Nightscout settings—live glucose appears within minutes.",
       gs_fig_bg: "Matching screen in YOYI Settings",
@@ -365,19 +365,25 @@
   let deploymentCount = null;
   const pageKind = document.body.getAttribute("data-page") || "home";
   const assetPrefix = pageKind === "home" ? "./assets" : "../assets";
+  const ASSET_VER = "20261227d";
+
+  function withAssetVer(url) {
+    if (!url) return url;
+    return url.includes("?") ? url : `${url}?v=${ASSET_VER}`;
+  }
 
   const STAGE_IMG = {
     zh: {
-      midnight: `${assetPrefix}/screenshots/dashboard-midnight.png`,
-      obsidian: `${assetPrefix}/screenshots/dashboard-obsidian.png`,
-      warm: `${assetPrefix}/screenshots/dashboard-warm.png`,
-      white: `${assetPrefix}/screenshots/dashboard-white.png`,
+      midnight: withAssetVer(`${assetPrefix}/screenshots/dashboard-midnight.png`),
+      obsidian: withAssetVer(`${assetPrefix}/screenshots/dashboard-obsidian.png`),
+      warm: withAssetVer(`${assetPrefix}/screenshots/dashboard-warm.png`),
+      white: withAssetVer(`${assetPrefix}/screenshots/dashboard-white.png`),
     },
     en: {
-      midnight: `${assetPrefix}/screenshots/dashboard-en-midnight.png`,
-      obsidian: `${assetPrefix}/screenshots/dashboard-en-obsidian.png`,
-      warm: `${assetPrefix}/screenshots/dashboard-en-warm.png`,
-      white: `${assetPrefix}/screenshots/dashboard-en-white.png`,
+      midnight: withAssetVer(`${assetPrefix}/screenshots/dashboard-en-midnight.png`),
+      obsidian: withAssetVer(`${assetPrefix}/screenshots/dashboard-en-obsidian.png`),
+      warm: withAssetVer(`${assetPrefix}/screenshots/dashboard-en-warm.png`),
+      white: withAssetVer(`${assetPrefix}/screenshots/dashboard-en-white.png`),
     },
   };
 
@@ -420,7 +426,8 @@
 
   function updateLocaleImages() {
     document.querySelectorAll("img[data-src-zh][data-src-en]").forEach((img) => {
-      const next = lang === "zh" ? img.getAttribute("data-src-zh") : img.getAttribute("data-src-en");
+      const raw = lang === "zh" ? img.getAttribute("data-src-zh") : img.getAttribute("data-src-en");
+      const next = withAssetVer(raw);
       if (next && img.getAttribute("src") !== next) img.setAttribute("src", next);
     });
     updateStageImage(true);

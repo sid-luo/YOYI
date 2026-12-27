@@ -63,18 +63,17 @@ After deploying your YOYI instance, open the site, click **Unlock** in the top-r
 
 > **Status**: Verified end-to-end on Pixel 7 running AndroidAPS 4.0.1 with Virtual Pump + OpenAPS SMB (see [closed-loop test report](../TEST_REPORT_CLOSED_LOOP.md)).
 
-**Step 1: Run Quick Setup AAPS & copy URL + Access Token in YOYI**
+**Step 1: Copy Nightscout URL & Access Token directly in YOYI (no extra generation step)**
 1. Unlock YOYI and open **Settings → Glucose Data Source → AAPS Loop**;
-2. Click **Generate Token** on the `Access Token (v3)` row — YOYI issues a dedicated **`Access Token (v3)`** (e.g. `aaps-9k2m7p4x8q1z`);
-3. Copy both **`Nightscout URL`** and **`Access Token (v3)`**:
+2. Copy both **`Nightscout URL`** and **`Access Token (API_SECRET)`** (YOYI natively accepts your `API_SECRET` directly for NSClientV3):
 
-![YOYI Settings: Quick Setup AAPS & Access Token (v3) card](../assets/screenshots/settings-app-aaps-en.png)
+![YOYI Settings: AAPS Loop connection card](../assets/screenshots/settings-app-aaps-en.png)
 
 **Step 2: Configure URL & Access Token in AndroidAPS 4.0**
 1. In AndroidAPS 4.0+ → Menu → **Configuration → Communication → enable NSClientV3**;
 2. Tap **Settings** under NSClientV3;
 3. Tap **Nightscout URL**, enter `https://your-yoyi.pages.dev` *(no `/api/v1/`)*, and tap **OK**;
-4. Tap **Nightscout access token**, paste the `Access Token (v3)` copied from YOYI (e.g. `aaps-9k2m7p4x8q1z`) into **both "Enter password here" and "Confirm password"**, then tap **OK**;
+4. Tap **Nightscout access token**, paste your **`Access Token (API_SECRET)`** into **both "Enter password here" and "Confirm password"**, then tap **OK**;
 5. Tap **Open plugin (NSClientV3)** to confirm **Connected** and verify YOYI displays live `IOB`, `COB`, loop status, and dashed prediction curves.
 
 ![AndroidAPS 4.0 to YOYI 4-step setup including Access Token](../assets/guides/aaps-setup-steps-en.png)

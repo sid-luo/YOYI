@@ -120,7 +120,6 @@
   "col_low_high": "Bas / Élevé",
   "col_carbs_ins": "Glucides / Insuline",
   "quota_title": "Utilisation & Stockage Cloudflare",
-  "one_click_aaps": "Générer un jeton",
   "test_push": "Envoyer un test",
   "save_alerts": "Enregistrer les alertes",
   "create_token": "Créer un jeton",
@@ -179,8 +178,6 @@
   "src_xdrip_title": "xDrip+ (REST API v1)",
   "src_xdrip_oneclick_lbl": "URL de sync 1-clic xDrip+",
   "src_aaps_title": "AndroidAPS / AAPS (NSClientV3)",
-  "src_aaps_provisioning": "Génération du jeton AAPS...",
-  "src_aaps_done": "Jeton d'accès AAPS généré et copié",
   "src_loop_title": "Loop / Trio / iAPS (iPhone)",
   "src_site_url_lbl": "URL du site",
   "src_secret_lbl": "Clé API / API_SECRET",
@@ -360,7 +357,6 @@
   "care_tip_meal": "Enregistre ensemble les glucides et l’insuline d’un repas pour suivre la glycémie.",
   "care_tip_bg": "Note une glycémie capillaire pour la comparer aux mesures du capteur CGM.",
   "care_tip_note": "Note le sport, la maladie, un changement de capteur ou tout événement quotidien.",
-  "src_aaps_token_empty": "Aucun jeton d'accès généré",
   "st_nav_about": "Version et mises à jour",
   "st_nav_about_sub": "Vérifier la version et mettre à jour",
   "st_badge_update": "MàJ",
@@ -410,7 +406,7 @@
   "st_nav_suger_rgb": "Suger RGB",
   "st_nav_suger_rgb_sub": "Appairage & contrôle à distance",
   "srgb_title": "Gestion Suger RGB",
-  "srgb_desc": "Gérez vos lampes glycémiques Suger RGB avec état en ligne et synchronisation en temps réel.",
+  "srgb_desc": "{brand} est un autre projet matériel open source du même auteur : une lampe pixel polyvalente et abordable pour afficher la glycémie.",
   "srgb_link_title": "Lien dédié Suger RGB",
   "srgb_link_note": "En mode public comme privé, utilisez toujours ce lien dédié avec jeton en lecture seule pour activer le contrôle en direct et la découverte automatique.",
   "srgb_locked_hint": "Déverrouillez d’abord avec votre API_SECRET administrateur pour générer le lien et gérer vos lampes.",
@@ -456,5 +452,6 @@
   "srgb_saved_pending": "Enregistré — synchro auto à la prochaine connexion (v{rev})",
   "srgb_saved_name": "Nom de l’appareil enregistré",
   "srgb_deleted_ok": "Appareil retiré de la liste",
-  "srgb_field_night_desc": "Reste totalement noir la nuit en zone cible, et passe en couleur unie plein écran bien visible en cas d’hyper ou d’hypoglycémie pour identifier la couleur d’un coup d’œil."
+  "srgb_field_night_desc": "Reste totalement noir la nuit en zone cible, et passe en couleur unie plein écran bien visible en cas d’hyper ou d’hypoglycémie pour identifier la couleur d’un coup d’œil.",
+  "src_aaps_token_lbl": "Jeton d’accès (API_SECRET)"
 }

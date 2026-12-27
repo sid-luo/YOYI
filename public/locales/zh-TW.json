@@ -120,7 +120,6 @@
   "col_low_high": "低 / 高",
   "col_carbs_ins": "碳水 / 胰島素",
   "quota_title": "Cloudflare 免費額度與儲存",
-  "one_click_aaps": "產生權杖",
   "test_push": "測試通知",
   "save_alerts": "儲存提醒設定",
   "create_token": "產生 Token",
@@ -179,8 +178,6 @@
   "src_xdrip_title": "xDrip+（REST API 專用格式）",
   "src_xdrip_oneclick_lbl": "xDrip+ 一鍵同步網址",
   "src_aaps_title": "AndroidAPS / AAPS 閉環（NSClientV3）",
-  "src_aaps_provisioning": "正在產生 AAPS 專屬存取權杖...",
-  "src_aaps_done": "已產生並複製 AAPS 存取權杖",
   "src_loop_title": "Loop / Trio / iAPS（iPhone 閉環）",
   "src_site_url_lbl": "站台網址 (URL)",
   "src_secret_lbl": "API Key / API_SECRET",
@@ -360,7 +357,6 @@
   "care_tip_meal": "同時記下一頓正餐的碳水與餐前胰島素，方便復盤餐後血糖走勢。",
   "care_tip_bg": "記錄血糖儀指尖血讀數，方便對照 CGM 探頭準確度。",
   "care_tip_note": "記錄運動、生病、換探頭或換管路等影響血糖的日常事件。",
-  "src_aaps_token_empty": "尚未產生專屬存取權杖",
   "st_nav_about": "版本與更新",
   "st_nav_about_sub": "檢查最新版與無損升級",
   "st_badge_update": "有新版",
@@ -410,7 +406,7 @@
   "st_nav_suger_rgb": "Suger RGB",
   "st_nav_suger_rgb_sub": "血糖燈接入與遠端控燈",
   "srgb_title": "Suger RGB 管理",
-  "srgb_desc": "管理已連入的 Suger RGB 血糖燈，支援線上狀態檢視與即時設定同步。",
+  "srgb_desc": "{brand} 是作者的另一個硬體開源專案，一款低成本、多功能、展示血糖的像素燈。",
   "srgb_link_title": "Suger RGB 專用接入連結",
   "srgb_link_note": "無論站點處於公開模式還是私密模式，皆須使用下方帶唯讀 Token 的專用連結接入 Suger RGB，才能啟用即時控燈與自動發現。",
   "srgb_locked_hint": "請先解鎖管理員金鑰，即可一鍵產生專用連結並管理已接入的燈光裝置。",
@@ -456,5 +452,6 @@
   "srgb_saved_pending": "已儲存，裝置下次上線將自動同步 (v{rev})",
   "srgb_saved_name": "已儲存裝置備註名稱",
   "srgb_deleted_ok": "已從裝置清單移除",
-  "srgb_field_night_desc": "夜間正常血糖仍保持全黑，高／低血糖時自動切換為清晰醒目的整屏純色，方便起夜從遠處一眼分辨顏色。"
+  "srgb_field_night_desc": "夜間正常血糖仍保持全黑，高／低血糖時自動切換為清晰醒目的整屏純色，方便起夜從遠處一眼分辨顏色。",
+  "src_aaps_token_lbl": "存取權杖（即 API_SECRET）"
 }

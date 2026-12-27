@@ -10,7 +10,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261215f" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261215f" />
   <link rel="manifest" href="/manifest.webmanifest?v=20261216m" />
-  <link rel="stylesheet" href="/app.css?v=20261227b" />
+  <link rel="stylesheet" href="/app.css?v=20261227d" />
 </head>
 <body class="is-dashboard">
   <header id="lsTopbar" class="topbar">
@@ -910,7 +910,7 @@
             <div class="st-pane-head">
               <div>
                 <h2 data-i18n="srgb_title">Suger RGB 管理</h2>
-                <p class="st-pane-desc" data-i18n="srgb_desc">管理已连入的 Suger RGB 血糖灯，支持实时配置同步与远程控制。</p>
+                <p id="srgbPromoDesc" class="st-pane-desc"><a class="srgb-project-link" href="https://github.com/sid-luo/suger-rgb" target="_blank" rel="noopener noreferrer">Suger RGB</a> 是作者的另一个硬件开源项目，一款低成本、多功能、展示血糖的像素灯。</p>
               </div>
               <button id="btnRefreshSugerRgb" class="chip" type="button" data-i18n="refresh">刷新</button>
             </div>
@@ -1164,6 +1164,6 @@
     <button id="lsToastAction" class="ls-toast-btn hidden" type="button"></button>
   </div>
 
-  <script src="/app.js?v=20261227b" defer></script>
+  <script src="/app.js?v=20261227d" defer></script>
 </body>
 </html>

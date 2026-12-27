@@ -120,7 +120,6 @@
   "col_low_high": "低 / 高",
   "col_carbs_ins": "炭水化物 / インスリン",
   "quota_title": "Cloudflare 使用量とストレージ",
-  "one_click_aaps": "トークン発行",
   "test_push": "テスト通知を送信",
   "save_alerts": "通知設定を保存",
   "create_token": "トークン作成",
@@ -179,8 +178,6 @@
   "src_xdrip_title": "xDrip+（REST API 専用形式）",
   "src_xdrip_oneclick_lbl": "xDrip+ ワンクリック URL",
   "src_aaps_title": "AndroidAPS / AAPS（NSClientV3）",
-  "src_aaps_provisioning": "AAPS 専用アクセストークンを発行中...",
-  "src_aaps_done": "AAPS アクセストークンを発行・コピーしました",
   "src_loop_title": "Loop / Trio / iAPS（iPhone）",
   "src_site_url_lbl": "サイト URL",
   "src_secret_lbl": "API Key / API_SECRET",
@@ -360,7 +357,6 @@
   "care_tip_meal": "食事の炭水化物と食前インスリンをまとめて記録し、食後推移を振り返ります。",
   "care_tip_bg": "指先測定の血糖値を記録し、CGMセンサーとの比較に役立てます。",
   "care_tip_note": "運動・体調不良・センサーやカニューレ交換など日常の出来事をメモします。",
-  "src_aaps_token_empty": "専用のアクセストークン未発行",
   "st_nav_about": "バージョンと更新",
   "st_nav_about_sub": "最新版のチェックと無停止アップグレード",
   "st_badge_update": "更新あり",
@@ -410,7 +406,7 @@
   "st_nav_suger_rgb": "Suger RGB",
   "st_nav_suger_rgb_sub": "血糖ライト連携とリモート操作",
   "srgb_title": "Suger RGB 管理",
-  "srgb_desc": "接続中の Suger RGB 血糖ライトのオンライン状態確認とリアルタイム設定同期を行います。",
+  "srgb_desc": "{brand} は同じ作者によるもう一つのオープンソースハードウェアで、低コストかつ多機能な血糖表示ピクセルライトです。",
   "srgb_link_title": "Suger RGB 専用接続リンク",
   "srgb_link_note": "公開・非公開モードにかかわらず、リモート操作と自動検出を有効にするには下記の読み取り専用トークン付きリンクを使用してください。",
   "srgb_locked_hint": "専用リンクの作成とライト管理には、管理者 API_SECRET でロックを解除してください。",
@@ -456,5 +452,6 @@
   "srgb_saved_pending": "保存しました（次回オンライン時に自動同期 v{rev}）",
   "srgb_saved_name": "デバイス名を保存しました",
   "srgb_deleted_ok": "デバイスをリストから削除しました",
-  "srgb_field_night_desc": "夜間の正常血糖時は完全消灯のまま、高／低血糖時のみ遠くからでも見分けやすい鮮明な全画面単色に切り替わります。"
+  "srgb_field_night_desc": "夜間の正常血糖時は完全消灯のまま、高／低血糖時のみ遠くからでも見分けやすい鮮明な全画面単色に切り替わります。",
+  "src_aaps_token_lbl": "アクセストークン（API_SECRET）"
 }

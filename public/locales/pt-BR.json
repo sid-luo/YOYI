@@ -120,7 +120,6 @@
   "col_low_high": "Baixo / Alto",
   "col_carbs_ins": "Carbs / Insulina",
   "quota_title": "Uso e Armazenamento Cloudflare",
-  "one_click_aaps": "Gerar token",
   "test_push": "Enviar teste",
   "save_alerts": "Salvar alertas",
   "create_token": "Criar token",
@@ -179,8 +178,6 @@
   "src_xdrip_title": "xDrip+ (REST API v1)",
   "src_xdrip_oneclick_lbl": "URL 1-clique do xDrip+",
   "src_aaps_title": "AndroidAPS / AAPS (NSClientV3)",
-  "src_aaps_provisioning": "Gerando token de acesso AAPS...",
-  "src_aaps_done": "Token de acesso AAPS gerado e copiado",
   "src_loop_title": "Loop / Trio / iAPS (iPhone)",
   "src_site_url_lbl": "URL do site",
   "src_secret_lbl": "API Key / API_SECRET",
@@ -360,7 +357,6 @@
   "care_tip_meal": "Registra juntos os carboidratos e a insulina de uma refeição para acompanhar a curva.",
   "care_tip_bg": "Registra uma ponta de dedo para comparar com as leituras do sensor CGM.",
   "care_tip_note": "Registra exercícios, mal-estar, troca de sensor ou outros eventos do dia.",
-  "src_aaps_token_empty": "Nenhum token de acesso gerado ainda",
   "st_nav_about": "Versão e atualizações",
   "st_nav_about_sub": "Verificar versão e atualizar",
   "st_badge_update": "Nova",
@@ -410,7 +406,7 @@
   "st_nav_suger_rgb": "Suger RGB",
   "st_nav_suger_rgb_sub": "Conexão e controle remoto",
   "srgb_title": "Gerenciamento Suger RGB",
-  "srgb_desc": "Gerencie luminárias de glicose Suger RGB com status online e sincronização em tempo real.",
+  "srgb_desc": "{brand} é outro projeto de hardware de código aberto do mesmo autor: uma luminária pixel acessível e versátil para exibir a glicose.",
   "srgb_link_title": "Link dedicado do Suger RGB",
   "srgb_link_note": "No modo público ou privado, use sempre este link dedicado com token somente leitura no Suger RGB para ativar controle em tempo real e descoberta automática.",
   "srgb_locked_hint": "Desbloqueie com seu API_SECRET de administrador para gerar o link dedicado e gerenciar as luminárias.",
@@ -456,5 +452,6 @@
   "srgb_saved_pending": "Salvo — sincronizará quando ficar online (v{rev})",
   "srgb_saved_name": "Nome do dispositivo salvo",
   "srgb_deleted_ok": "Dispositivo removido da lista",
-  "srgb_field_night_desc": "Mantém-se totalmente apagado à noite quando na faixa normal e muda para uma cor sólida vibrante em tela cheia em glicose alta ou baixa para fácil leitura à distância."
+  "srgb_field_night_desc": "Mantém-se totalmente apagado à noite quando na faixa normal e muda para uma cor sólida vibrante em tela cheia em glicose alta ou baixa para fácil leitura à distância.",
+  "src_aaps_token_lbl": "Token de acesso (API_SECRET)"
 }

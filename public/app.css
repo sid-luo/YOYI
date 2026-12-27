@@ -1047,7 +1047,7 @@ input:focus, select:focus { outline: none; border-color: var(--accent); }
 
 .st-shell {
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-columns: 276px minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
 }
@@ -1850,6 +1850,18 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .about-sep { color: var(--border-strong); }
 
 /* Suger RGB Lamp Management Panel */
+.srgb-project-link {
+  color: var(--accent-text);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--border-strong);
+  transition: color .15s, text-decoration-color .15s;
+}
+.srgb-project-link:hover {
+  color: var(--text);
+  text-decoration-color: var(--text);
+}
 .srgb-link-note {
   margin: 0;
   line-height: 1.52;

@@ -120,7 +120,6 @@
   "col_low_high": "저 / 고",
   "col_carbs_ins": "탄수화물 / 인슐린",
   "quota_title": "Cloudflare 사용량 및 저장소",
-  "one_click_aaps": "토큰 발급",
   "test_push": "테스트 알림 보내기",
   "save_alerts": "알림 설정 저장",
   "create_token": "토큰 생성",
@@ -179,8 +178,6 @@
   "src_xdrip_title": "xDrip+ (REST API 전용)",
   "src_xdrip_oneclick_lbl": "xDrip+ 원클릭 동기화 URL",
   "src_aaps_title": "AndroidAPS / AAPS (NSClientV3)",
-  "src_aaps_provisioning": "AAPS 전용 액세스 토큰 발급 중...",
-  "src_aaps_done": "AAPS 액세스 토큰이 발급 및 복사되었습니다",
   "src_loop_title": "Loop / Trio / iAPS (iPhone)",
   "src_site_url_lbl": "사이트 URL",
   "src_secret_lbl": "API Key / API_SECRET",
@@ -360,7 +357,6 @@
   "care_tip_meal": "식사 탄수화물과 식전 인슐린을 함께 기록해 식후 혈당 추이를 살펴봅니다.",
   "care_tip_bg": "손끝 채혈 혈당 수치를 기록해 CGM 센서 정확도와 비교합니다.",
   "care_tip_note": "운동, 컨디션, 센서·주입세트 교체 등 혈당에 영향을 주는 일상을 메모합니다.",
-  "src_aaps_token_empty": "전용 액세스 토큰 미발급",
   "st_nav_about": "버전 및 업데이트",
   "st_nav_about_sub": "최신 버전 확인 및 무손실 업그레이드",
   "st_badge_update": "업데이트",
@@ -410,7 +406,7 @@
   "st_nav_suger_rgb": "Suger RGB",
   "st_nav_suger_rgb_sub": "혈당 램프 연결 및 원격 제어",
   "srgb_title": "Suger RGB 관리",
-  "srgb_desc": "연결된 Suger RGB 혈당 램프의 온라인 상태 확인과 실시간 설정 동기화를 관리합니다.",
+  "srgb_desc": "{brand}는 제작자의 또 다른 오픈소스 하드웨어 프로젝트로, 저비용 다기능 혈당 표시 픽셀 램프입니다.",
   "srgb_link_title": "Suger RGB 전용 연결 링크",
   "srgb_link_note": "사이트가 공개 또는 비공개 모드인지와 관계없이 실시간 제어와 자동 감지를 사용하려면 아래 읽기 전용 토큰 링크를 사용해야 합니다.",
   "srgb_locked_hint": "전용 링크를 생성하고 연결된 조명을 관리하려면 먼저 관리자 API_SECRET 잠금을 해제하세요.",
@@ -456,5 +452,6 @@
   "srgb_saved_pending": "저장됨 — 다음 온라인 시 자동 동기화 (v{rev})",
   "srgb_saved_name": "기기 별칭이 저장되었습니다",
   "srgb_deleted_ok": "기기가 목록에서 제거되었습니다",
-  "srgb_field_night_desc": "야간 정상 혈당에는 완전 소등을 유지하며, 고/저혈당 시 멀리서도 한눈에 구분할 수 있는 선명한 전체 단색으로 자동 전환합니다."
+  "srgb_field_night_desc": "야간 정상 혈당에는 완전 소등을 유지하며, 고/저혈당 시 멀리서도 한눈에 구분할 수 있는 선명한 전체 단색으로 자동 전환합니다.",
+  "src_aaps_token_lbl": "액세스 토큰 (API_SECRET)"
 }

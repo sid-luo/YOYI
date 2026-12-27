@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const LOCALE_VER = "20261227b";
+  const LOCALE_VER = "20261227d";
   const SUPPORTED_LOCALES = ["zh-CN", "zh-TW", "en", "ja", "ko", "de", "fr", "es", "pt-BR", "ru"];
   const LOCALE_CACHE = {};
 
@@ -1755,9 +1755,6 @@
     const origin = location.origin;
 
     if (!isCloud) {
-      const existingAaps = (state.subjects || []).find(
-        (s) => String(s.name || "").toLowerCase() === "aaps" && Array.isArray(s.roles) && s.roles.includes("admin"),
-      );
       if (src === "standard") {
         guideEl.innerHTML = `
           <div class="st-block-head">
@@ -1799,24 +1796,13 @@
               <div class="st-copy-label">Nightscout URL</div>
               <code class="st-copy-code">${escHtml(origin)}</code>
             </div>
-            <button class="chip copy-btn" data-copy="${escHtml(origin)}" type="button">${escHtml(t("copy"))}</button>
+            <button class="btn btn-primary btn-sm copy-btn" data-copy="${escHtml(origin)}" type="button">${escHtml(t("copy"))}</button>
           </div>
-          ${existingAaps ? `
-          <div class="st-copy-row highlight">
-            <div class="st-copy-meta">
-              <div class="st-copy-label">Access Token (v3)</div>
-              <code class="st-copy-code">${escHtml(existingAaps.accessToken)}</code>
-            </div>
-            <button class="btn btn-primary btn-sm copy-btn" data-copy="${escHtml(existingAaps.accessToken)}" type="button">${escHtml(t("copy"))}</button>
-          </div>` : `
-          <div class="st-copy-row">
-            <div class="st-copy-meta">
-              <div class="st-copy-label">Access Token (v3)</div>
-              <div class="hint">${escHtml(t("src_aaps_token_empty"))}</div>
-            </div>
-            <button id="btnOneClickAaps" class="btn btn-primary btn-sm" type="button">${escHtml(t("one_click_aaps"))}</button>
-          </div>`}
-          <div id="maintStatus" class="status-msg"></div>
+          ${renderMaskedSecretRow(
+            t("src_aaps_token_lbl"),
+            state.secretPlain,
+            "••••••••••••",
+          )}
         `;
       } else {
         guideEl.innerHTML = `
@@ -2044,6 +2030,12 @@
   }
 
   function renderSugerRgbPanel() {
+    const promoEl = $("srgbPromoDesc");
+    if (promoEl) {
+      const linkHtml = '<a class="srgb-project-link" href="https://github.com/sid-luo/suger-rgb" target="_blank" rel="noopener noreferrer">Suger RGB ↗</a>';
+      const token = "__SRGB_BRAND__";
+      promoEl.innerHTML = escHtml(t("srgb_desc", { brand: token })).replace(token, linkHtml);
+    }
     const lockedBox = $("srgbLockedBox");
     const controls = $("srgbTokenControls");
     const preview = $("srgbTokenPreview");
@@ -5196,43 +5188,6 @@
       }
     });
 
-    // One-click AAPS Loop setup (generates dedicated NSClientV3 Access Token only)
-    const runOneClickAaps = async () => {
-      if (!state.secretHash) {
-        state.pendingOneClickAaps = true;
-        openAuthModal();
-        return;
-      }
-      const st = $("maintStatus");
-      if (st) {
-        st.className = "status-msg";
-        st.textContent = t("src_aaps_provisioning");
-      }
-      try {
-        const subjects = await apiFetch("/api/v2/authorization/subjects", { headers: authHeaders(false) });
-        let aapsSubj = (Array.isArray(subjects) ? subjects : []).find(
-          (s) => String(s.name || "").toLowerCase() === "aaps" && Array.isArray(s.roles) && s.roles.includes("admin"),
-        );
-        if (!aapsSubj) {
-          aapsSubj = await apiFetch("/api/v2/authorization/subjects", {
-            method: "POST",
-            headers: authHeaders(),
-            body: JSON.stringify({ name: "AAPS", roles: ["admin"], notes: "AAPS NSClientV3 Access Token" }),
-          });
-        }
-        try { await navigator.clipboard.writeText(aapsSubj.accessToken); } catch {}
-        await loadSettingsData();
-        const stAfter = $("maintStatus");
-        if (stAfter) stAfter.textContent = t("src_aaps_done");
-      } catch (err) {
-        const stErr = $("maintStatus");
-        if (stErr) {
-          stErr.className = "status-msg err";
-          stErr.textContent = err.message;
-        }
-      }
-    };
-
     // Cloud CGM Connector form & manual sync
     $("connectorForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -5455,10 +5410,6 @@
       if (!e.target.closest(".tip-pop")) {
         closeAllTips(null);
       }
-      if (e.target.closest("#btnOneClickAaps")) {
-        runOneClickAaps();
-        return;
-      }
       if (e.target.closest(".secret-eye-btn")) {
         state.revealSecrets = !state.revealSecrets;
         renderSourcePanel();
@@ -5553,12 +5504,7 @@
           $("authModal").classList.add("hidden");
           loadDashboard();
           connectWebSocket();
-          if (state.pendingOneClickAaps) {
-            state.pendingOneClickAaps = false;
-            runOneClickAaps();
-          } else {
-            loadSettingsData();
-          }
+          loadSettingsData();
         } else {
           st.className = "status-msg err";
           st.textContent = "Invalid API_SECRET";
