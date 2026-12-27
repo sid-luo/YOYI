@@ -38,7 +38,7 @@ html = html
   .replace(/(href|src)="\/(favicon\.svg|apple-touch-icon\.png|manifest\.webmanifest|app\.css|app\.js)/g, '$1="./$2')
   .replace(
     /<script\s+src="\.\/app\.js([^"]*)"([^>]*)><\/script>/,
-    '<script src="./demo-mock.js?v=20261216a"></script>\n  <script src="./app.js$1"$2></script>',
+    '<script src="./demo-mock.js?v=20261227a"></script>\n  <script src="./app.js$1"$2></script>',
   );
 if (!html.includes("demo-mock.js")) {
   throw new Error("Failed to inject demo-mock.js into demo-dist/index.html");

@@ -231,6 +231,38 @@
         accessToken: "family-demo8k2m9p4x",
         notes: "Read-only share link",
       },
+      {
+        id: "demo-sub-srgb",
+        name: "Suger RGB",
+        roles: ["readable"],
+        accessToken: "sugerrgb-demo7a9c2e4f",
+        notes: "suger-rgb-lamp",
+      },
+    ],
+    sugerRgbDevices: [
+      {
+        deviceId: "3c0f02d01e01",
+        name: "Suger RGB (D01E01)",
+        variant: "matrix8x8",
+        fw: "2.0.0",
+        rev: 1,
+        online: true,
+        firstSeenMs: NOW0 - 3 * 3600_000,
+        lastSeenMs: NOW0 - 15_000,
+        config: {
+          displayStyle: 2,
+          unitMode: 0,
+          sceneEnabled: true,
+          dayAlertOnly: true,
+          daySnoozeMin: 15,
+          nightEnabled: true,
+          nightStartMin: 1350,
+          nightEndMin: 450,
+          nightBehavior: 1,
+          nightSnoozeMin: 30,
+          tzOffsetMin: Math.max(-720, Math.min(840, -new Date().getTimezoneOffset())),
+        },
+      },
     ],
     connectorConfig: {
       provider: "none",
@@ -539,7 +571,7 @@
       return jsonRes({
         status: "ok",
         engine: "yoyi",
-        version: "20261217",
+        version: "20261227",
         storage: "demo-memory",
       });
     }
@@ -743,6 +775,86 @@
         db.maintenance = { ...db.maintenance, ...body };
       }
       return jsonRes({ ok: true, ...db.maintenance });
+    }
+
+    if (p.startsWith("/api/v1/yoyi/suger-rgb")) {
+      if (!isAdmin) return jsonRes({ status: 401, code: "unauthorized", message: "Admin auth required" }, 401);
+      const findSrgbSubj = () =>
+        db.subjects.find((s) => s.notes === "suger-rgb-lamp" && Array.isArray(s.roles) && s.roles.includes("readable") && !s.roles.includes("admin")) || null;
+      const toTokInfo = (s) => s ? {
+        subjectId: s.id,
+        name: s.name,
+        roles: [...s.roles],
+        token: s.accessToken,
+        connectUrl: `${location.origin}/?token=${encodeURIComponent(s.accessToken)}`,
+      } : null;
+
+      if (p === "/api/v1/yoyi/suger-rgb/devices" && method === "GET") {
+        const tokInfo = toTokInfo(findSrgbSubj());
+        return jsonRes({
+          status: "ok",
+          maxDevices: 16,
+          hasToken: Boolean(tokInfo),
+          tokenInfo: tokInfo,
+          devices: db.sugerRgbDevices.map((d) => ({ ...d, config: { ...d.config } })),
+        });
+      }
+      if (p === "/api/v1/yoyi/suger-rgb/token" && method === "POST") {
+        const body = await readJsonBody(init);
+        const rotate = body && body.rotate === true;
+        let subj = findSrgbSubj();
+        let created = false;
+        let rotated = false;
+        if (!subj || rotate) {
+          if (subj && rotate) {
+            db.subjects = db.subjects.filter((s) => s.id !== subj.id);
+            rotated = true;
+          }
+          const rand = Math.random().toString(16).slice(2, 10).padEnd(8, "0");
+          subj = {
+            id: `demo-sub-${++db.nextId}`,
+            name: "Suger RGB",
+            roles: ["readable"],
+            accessToken: `sugerrgb-demo${rand}`,
+            notes: "suger-rgb-lamp",
+          };
+          db.subjects.push(subj);
+          created = true;
+        }
+        return jsonRes({ status: "ok", ...toTokInfo(subj), created, rotated });
+      }
+      const devMatch = /^\/api\/v1\/yoyi\/suger-rgb\/devices\/([0-9a-f]{12})$/.exec(p);
+      if (devMatch) {
+        const devId = devMatch[1];
+        const idx = db.sugerRgbDevices.findIndex((d) => d.deviceId === devId);
+        if (idx < 0) return jsonRes({ status: 404, code: "device_not_found", message: "Device not found" }, 404);
+        if (method === "PUT") {
+          const body = await readJsonBody(init);
+          const dev = db.sugerRgbDevices[idx];
+          const nextName = typeof body.name === "string" && body.name.trim() ? body.name.trim().slice(0, 48) : dev.name;
+          let configChanged = false;
+          if (body.config && typeof body.config === "object") {
+            const nextCfg = { ...dev.config, ...body.config, dayAlertOnly: true, nightBehavior: 1 };
+            configChanged = JSON.stringify(nextCfg) !== JSON.stringify(dev.config);
+            if (configChanged) {
+              dev.config = nextCfg;
+              dev.rev += 1;
+            }
+          }
+          dev.name = nextName;
+          return jsonRes({
+            status: "ok",
+            device: { ...dev, config: { ...dev.config } },
+            configChanged,
+            pushed: configChanged && Boolean(dev.online),
+          });
+        }
+        if (method === "DELETE") {
+          db.sugerRgbDevices.splice(idx, 1);
+          return jsonRes({ ok: true, removed: 1, deviceId: devId });
+        }
+      }
+      return jsonRes({ status: 404, code: "not_found", message: "Unknown Suger RGB demo endpoint" }, 404);
     }
 
     if (p.startsWith("/api/v2/authorization/subjects")) {
