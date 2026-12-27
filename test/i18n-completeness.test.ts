@@ -66,5 +66,12 @@ describe("Lightscout standard I18N architecture & 10-locale completeness", () =>
     for (const code of EXPECTED_LOCALES) {
       expect(html).toContain(`<option value="${code}">`);
     }
+
+    // Prevent stale localStorage i18n cache when new keys ship with updated app.js
+    const htmlJsVer = /\/app\.js\?v=([a-z0-9_.-]+)/i.exec(html)?.[1];
+    const localeVer = /const\s+LOCALE_VER\s*=\s*"([^"]+)"/.exec(js)?.[1];
+    expect(htmlJsVer, "index.html should version /app.js?v=...").toBeTruthy();
+    expect(localeVer, "app.js should declare LOCALE_VER").toBeTruthy();
+    expect(localeVer, "LOCALE_VER must match index.html /app.js?v= so browsers invalidate old cached locales").toBe(htmlJsVer);
   });
 });

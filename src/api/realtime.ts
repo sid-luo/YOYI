@@ -15,7 +15,8 @@
 import type { AuthService } from "../auth/auth-service";
 import { hasPermission } from "../auth/shiro";
 import type { AlertGroup, ActiveAlert } from "../domain/alerts";
-import type { AuthContext, CollectionName, StoreEnvSnapshot } from "../types";
+import { buildLampGlucoseFrame, type SugerRgbVariant } from "../domain/suger-rgb";
+import type { AuthContext, CollectionName, EntryDoc, StoreEnvSnapshot } from "../types";
 import { generateObjectId } from "../utils/helpers";
 import { corsHeaders, jsonResponse, readBodyText } from "./http-utils";
 
@@ -48,6 +49,10 @@ export interface SocketAttachment {
   namespaces?: string[];
   storageCollections?: string[];
   lastPingAt?: number;
+  /** Client role isolation for low-memory hardware lamps (`suger_rgb`) */
+  clientRole?: "web" | "suger_rgb";
+  lampDeviceId?: string;
+  lampVariant?: SugerRgbVariant;
 }
 
 export interface RealtimeHooks {
@@ -55,6 +60,11 @@ export interface RealtimeHooks {
   env: StoreEnvSnapshot;
   getInitialSnapshot: (allowedCollections?: readonly CollectionName[]) => Record<string, unknown>;
   onAck: (group: AlertGroup | "all", silenceMs: number) => void;
+  onLampHello?: (
+    ws: WebSocket,
+    att: SocketAttachment,
+    payload: Record<string, unknown>,
+  ) => void;
 }
 
 export interface PollingSession {
@@ -526,9 +536,18 @@ export async function acceptRealtimeWebSocket(
   }
 
   // --- WebSocket Upgrade ---
+  const isSugerRgb = kind === "ws" && url.searchParams.get("client")?.trim().toLowerCase() === "suger_rgb";
   // Reject unauthenticated `/ws` upgrades in private mode immediately (no idle sockets held open)
   if (kind === "ws" && !canRead) {
     return jsonResponse({ status: 401, code: "unauthorized", message: "Authentication required for WebSocket" }, 401);
+  }
+  // Security rule: Suger RGB hardware connections ALWAYS require non-anonymous token/secret auth,
+  // even when the site is in public read-only mode (prevents unauthenticated device injection).
+  if (isSugerRgb && authCtx.method === "default") {
+    return jsonResponse(
+      { status: 401, code: "token_required", message: "Suger RGB requires an authenticated token" },
+      401,
+    );
   }
   const now = Date.now();
   if (pollingSessions) pruneExpiredPollingSessions(pollingSessions, now);
@@ -539,7 +558,9 @@ export async function acceptRealtimeWebSocket(
   const pair = new WebSocketPair();
   const [client, server] = [pair[0], pair[1]];
 
-  ctx.acceptWebSocket(server, [kind, `sid:${sid}`]);
+  const tags = [kind, `sid:${sid}`];
+  if (isSugerRgb) tags.push("suger_rgb");
+  ctx.acceptWebSocket(server, tags);
   const effSubjectId = upgradedSession?.subjectId ?? authCtx.subjectId;
   const attachment: SocketAttachment = {
     kind,
@@ -555,6 +576,7 @@ export async function acceptRealtimeWebSocket(
     namespaces: upgradedSession ? [...upgradedSession.namespaces] : (kind === "sio" && eio === 3 ? ["/"] : []),
     storageCollections: upgradedSession ? [...upgradedSession.storageCollections] : [],
     lastPingAt: now,
+    ...(kind === "ws" ? { clientRole: isSugerRgb ? "suger_rgb" : "web" } : {}),
   };
   server.serializeAttachment(attachment);
 
@@ -602,6 +624,19 @@ export async function handleRealtimeMessage(
     try {
       parsed = JSON.parse(message) as Record<string, unknown>;
     } catch {
+      return;
+    }
+    if (parsed.type === "lamp_hello") {
+      // Strictly reject anonymous connections even if they connected without `?client=suger_rgb`
+      if (!att.authorized || !att.authMethod || att.authMethod === "default") {
+        ws.send(JSON.stringify({ type: "lamp_error", code: "token_required" }));
+        return;
+      }
+      hooks.onLampHello?.(ws, att, parsed);
+      return;
+    }
+    // Keep low-memory Suger RGB sockets isolated from browser-only snapshot/ack frames
+    if (att.clientRole === "suger_rgb") {
       return;
     }
     if (parsed.type === "snapshot" && att.authorized) {
@@ -704,7 +739,7 @@ export function handleRealtimeClose(ws: WebSocket, pollingSessions?: PollingSess
 export function hasActivePropertiesSubscribers(ctx: DurableObjectState): boolean {
   for (const ws of ctx.getWebSockets()) {
     const att = ws.deserializeAttachment() as SocketAttachment | null;
-    if (att && att.kind === "ws" && att.authorized && att.upgraded !== false) {
+    if (att && att.kind === "ws" && att.clientRole !== "suger_rgb" && att.authorized && att.upgraded !== false) {
       return true;
     }
   }
@@ -715,11 +750,100 @@ export function hasActiveAlertSubscribers(ctx: DurableObjectState): boolean {
   for (const ws of ctx.getWebSockets()) {
     const att = ws.deserializeAttachment() as SocketAttachment | null;
     if (!att || !att.authorized || att.upgraded === false) continue;
-    if (att.kind === "ws") return true;
+    if (att.kind === "ws") {
+      if (att.clientRole === "suger_rgb") continue;
+      return true;
+    }
     const nsps = att.namespaces ?? ["/"];
     if (nsps.includes("/alarm") || nsps.includes("/")) return true;
   }
   return false;
+}
+
+export function getOnlineSugerRgbDeviceIds(ctx: DurableObjectState): Set<string> {
+  const online = new Set<string>();
+  for (const ws of ctx.getWebSockets()) {
+    try {
+      const att = ws.deserializeAttachment() as SocketAttachment | null;
+      if (
+        att &&
+        att.kind === "ws" &&
+        att.clientRole === "suger_rgb" &&
+        att.authorized &&
+        att.authMethod !== "default" &&
+        att.lampDeviceId
+      ) {
+        online.add(att.lampDeviceId);
+      }
+    } catch {
+      // Ignore disposed socket
+    }
+  }
+  return online;
+}
+
+export function closeDuplicateLampSockets(
+  ctx: DurableObjectState,
+  deviceId: string,
+  keepWs: WebSocket,
+): number {
+  let closed = 0;
+  for (const ws of ctx.getWebSockets()) {
+    if (ws === keepWs) continue;
+    try {
+      const att = ws.deserializeAttachment() as SocketAttachment | null;
+      if (att && att.kind === "ws" && att.clientRole === "suger_rgb" && att.lampDeviceId === deviceId) {
+        ws.close(4002, "Replaced by newer connection");
+        closed++;
+      }
+    } catch {
+      // Already closed
+    }
+  }
+  return closed;
+}
+
+export function sendFrameToSugerRgbDevice(
+  ctx: DurableObjectState,
+  deviceId: string,
+  frame: string,
+): number {
+  let sent = 0;
+  for (const ws of ctx.getWebSockets()) {
+    try {
+      const att = ws.deserializeAttachment() as SocketAttachment | null;
+      if (
+        att &&
+        att.kind === "ws" &&
+        att.clientRole === "suger_rgb" &&
+        att.authorized &&
+        att.authMethod !== "default" &&
+        att.lampDeviceId === deviceId
+      ) {
+        ws.send(frame);
+        sent++;
+      }
+    } catch {
+      // Closed socket will be reaped by runtime
+    }
+  }
+  return sent;
+}
+
+export function disconnectSugerRgbDevice(ctx: DurableObjectState, deviceId: string): number {
+  let closed = 0;
+  for (const ws of ctx.getWebSockets()) {
+    try {
+      const att = ws.deserializeAttachment() as SocketAttachment | null;
+      if (att && att.kind === "ws" && att.clientRole === "suger_rgb" && att.lampDeviceId === deviceId) {
+        ws.close(4003, "Device removed");
+        closed++;
+      }
+    } catch {
+      // Already closed
+    }
+  }
+  return closed;
 }
 
 export function disconnectRevokedSockets(
@@ -760,6 +884,10 @@ export function broadcastDataUpdate(
   items: readonly Record<string, unknown>[],
   properties?: Record<string, unknown> | (() => Record<string, unknown> | undefined),
   eventType: "create" | "update" | "delete" = "create",
+  lampOptions?: {
+    units: string;
+    latestSgv?: () => EntryDoc | null;
+  },
 ): number {
   const sockets = ctx.getWebSockets();
   if (sockets.length === 0) return 0;
@@ -768,8 +896,9 @@ export function broadcastDataUpdate(
   const wireCol = toWireStorageCollection(collection);
 
   // Lazy serialization & property computation: skip 100% of browser-only work
-  // when only AAPS `/storage` sockets are connected!
+  // when only AAPS `/storage` or Suger RGB hardware sockets are connected!
   let wsFrame: string | null = null;
+  let lampGlucoseFrame: string | null | undefined = undefined;
   let sioRootFrame: string | null = null;
   let storageFrames: string[] | null = null;
 
@@ -781,6 +910,43 @@ export function broadcastDataUpdate(
     const canSeeCol = !allowedCols || allowedCols.includes(collection);
     try {
       if (att.kind === "ws") {
+        // Low-memory Suger RGB hardware path: NEVER send browser full `update`/`properties` frames!
+        // Only push minimal `lamp_glucose` (< 180 B) on fresh live SGV entries.
+        if (att.clientRole === "suger_rgb") {
+          if (collection !== "entries" || eventType === "delete" || !canSeeCol) continue;
+          if (att.authMethod === "default") continue;
+          if (lampGlucoseFrame === undefined) {
+            lampGlucoseFrame = null;
+            let newest: EntryDoc | null = null;
+            for (const raw of items) {
+              const doc = raw as unknown as EntryDoc;
+              if (
+                doc.type === "sgv" &&
+                typeof doc.sgv === "number" &&
+                Number.isFinite(doc.sgv) &&
+                typeof doc.date === "number" &&
+                now - doc.date <= 30 * 60_000 &&
+                doc.date <= now + 5 * 60_000
+              ) {
+                if (!newest || doc.date > newest.date) {
+                  newest = doc;
+                }
+              }
+            }
+            if (newest) {
+              const latestInDb = lampOptions?.latestSgv ? lampOptions.latestSgv() : newest;
+              if (latestInDb && latestInDb._id === newest._id) {
+                lampGlucoseFrame = buildLampGlucoseFrame(latestInDb, lampOptions?.units ?? "mmol", now);
+              }
+            }
+          }
+          if (lampGlucoseFrame) {
+            ws.send(lampGlucoseFrame);
+            delivered++;
+          }
+          continue;
+        }
+
         if (!canSeeCol) continue;
         if (wsFrame === null) {
           const resolvedProps = typeof properties === "function" ? properties() : properties;
@@ -881,6 +1047,7 @@ export function broadcastAlertEvents(
       const nsps = att.namespaces ?? ["/"];
       for (const alert of alerts) {
         if (att.kind === "ws") {
+          if (att.clientRole === "suger_rgb") continue;
           ws.send(JSON.stringify({ type: "alert", alert }));
         } else if (nsps.includes("/alarm")) {
           ws.send(
@@ -912,6 +1079,7 @@ export function broadcastAlertEvents(
       }
       for (const group of clearedGroups) {
         if (att.kind === "ws") {
+          if (att.clientRole === "suger_rgb") continue;
           ws.send(JSON.stringify({ type: "alert_cleared", group }));
         } else if (nsps.includes("/alarm")) {
           ws.send(`42/alarm,${JSON.stringify(["clear_alarm", { group }])}`);

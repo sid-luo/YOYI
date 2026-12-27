@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const LOCALE_VER = "20261218g";
+  const LOCALE_VER = "20261227b";
   const SUPPORTED_LOCALES = ["zh-CN", "zh-TW", "en", "ja", "ko", "de", "fr", "es", "pt-BR", "ru"];
   const LOCALE_CACHE = {};
 
@@ -255,6 +255,10 @@
     quotaData: null,
     retentionDays: 90,
     retentionReqSeq: 0,
+    sugerRgbDevices: [],
+    sugerRgbMaxDevices: 16,
+    sugerRgbTokenInfo: null,
+    sugerRgbLoaded: false,
     appVersion: null,
     latestVersion: null,
     updateState: "idle",
@@ -431,6 +435,7 @@
     renderChannels();
     renderSourcePanel();
     renderSharePanels();
+    renderSugerRgbPanel();
     renderSettingsNav();
     syncCareportalFields();
     if (state.lastReport) renderReportView(state.lastReport);
@@ -1935,6 +1940,7 @@
       source: "st_nav_source",
       alerts: "st_nav_alerts",
       share: "st_nav_share",
+      sugerrgb: "st_nav_suger_rgb",
       migrate: "st_nav_migrate",
       quota: "st_nav_quota",
       about: "st_nav_about",
@@ -1974,14 +1980,329 @@
         bSh.className = "st-badge";
       }
     }
+    const bSrgb = $("stBadgeSugerRgb");
+    if (bSrgb) {
+      const lamps = Array.isArray(state.sugerRgbDevices) ? state.sugerRgbDevices : [];
+      const onlineCount = lamps.filter((d) => d && d.online).length;
+      if (!state.secretHash || lamps.length === 0) {
+        bSrgb.textContent = "--";
+        bSrgb.className = "st-badge";
+      } else if (onlineCount > 0) {
+        bSrgb.textContent = t("srgb_count_badge", { online: onlineCount });
+        bSrgb.className = "st-badge ok";
+      } else {
+        bSrgb.textContent = t("srgb_count_total", { total: lamps.length });
+        bSrgb.className = "st-badge";
+      }
+    }
   }
 
   function openSettingsSection(sec, mobileDrill = true) {
     state.settingsSection = sec;
     state.settingsMobileDrill = mobileDrill;
     renderSettingsNav();
+    if (sec === "sugerrgb") loadSugerRgbDevices();
     if (sec === "quota") loadQuotaReport();
     if (sec === "about") loadVersionInfo(false);
+  }
+
+  function srgbMinsToTime(totalMin) {
+    const n = Number.isFinite(Number(totalMin)) ? Math.max(0, Math.min(1439, Math.round(Number(totalMin)))) : 0;
+    const hh = String(Math.floor(n / 60)).padStart(2, "0");
+    const mm = String(n % 60).padStart(2, "0");
+    return `${hh}:${mm}`;
+  }
+
+  function srgbTimeToMins(str, fallback) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(String(str || "").trim());
+    if (!m) return fallback;
+    const hh = Number(m[1]);
+    const mm = Number(m[2]);
+    if (!Number.isFinite(hh) || !Number.isFinite(mm) || hh < 0 || hh > 23 || mm < 0 || mm > 59) return fallback;
+    return hh * 60 + mm;
+  }
+
+  function srgbFormatTz(offsetMin) {
+    const sign = offsetMin >= 0 ? "+" : "-";
+    const abs = Math.abs(Math.round(offsetMin));
+    const hh = String(Math.floor(abs / 60)).padStart(2, "0");
+    const mm = String(abs % 60).padStart(2, "0");
+    return `UTC${sign}${hh}:${mm}`;
+  }
+
+  function srgbBuildTzOptions(currentOffset) {
+    const cur = Number.isFinite(Number(currentOffset)) ? Math.max(-720, Math.min(840, Math.round(Number(currentOffset)))) : 480;
+    const vals = [];
+    for (let m = -720; m <= 840; m += 30) vals.push(m);
+    if (!vals.includes(cur)) {
+      vals.push(cur);
+      vals.sort((a, b) => a - b);
+    }
+    return vals
+      .map((m) => `<option value="${m}"${m === cur ? " selected" : ""}>${escHtml(srgbFormatTz(m))}</option>`)
+      .join("");
+  }
+
+  function renderSugerRgbPanel() {
+    const lockedBox = $("srgbLockedBox");
+    const controls = $("srgbTokenControls");
+    const preview = $("srgbTokenPreview");
+    const rotateBtn = $("btnSrgbRotateLink");
+    const countEl = $("srgbDeviceCount");
+    const listEl = $("srgbDeviceList");
+    if (!listEl) return;
+
+    const unlocked = Boolean(state.secretHash);
+    if (lockedBox) lockedBox.classList.toggle("hidden", unlocked);
+    if (controls) controls.classList.toggle("hidden", !unlocked);
+
+    const tokInfo = unlocked ? state.sugerRgbTokenInfo : null;
+    if (rotateBtn) rotateBtn.classList.toggle("hidden", !tokInfo);
+    if (preview) {
+      if (tokInfo && tokInfo.connectUrl) {
+        preview.innerHTML = `<div class="st-copy-row highlight">
+          <div class="st-copy-meta">
+            <div class="st-copy-label">${escHtml(t("srgb_link_label"))}</div>
+            <code class="st-copy-code">${escHtml(tokInfo.connectUrl)}</code>
+          </div>
+          <div class="st-copy-actions">
+            <button class="btn btn-sm copy-btn" data-copy="${escHtml(tokInfo.connectUrl)}" type="button">${escHtml(t("st_copy_link"))}</button>
+          </div>
+        </div>`;
+      } else {
+        preview.innerHTML = "";
+      }
+    }
+
+    const devices = unlocked && Array.isArray(state.sugerRgbDevices) ? state.sugerRgbDevices : [];
+    const maxDevs = state.sugerRgbMaxDevices || 16;
+    if (countEl) {
+      countEl.textContent = `${devices.length} / ${maxDevs}`;
+    }
+
+    if (!unlocked) {
+      listEl.innerHTML = `<div class="srgb-empty">
+        <strong>${escHtml(t("st_locked_title"))}</strong>
+        <p>${escHtml(t("srgb_locked_hint"))}</p>
+      </div>`;
+      return;
+    }
+
+    if (devices.length === 0) {
+      listEl.innerHTML = `<div class="srgb-empty">
+        <strong>${escHtml(t("srgb_empty_title"))}</strong>
+        <p>${escHtml(t("srgb_empty_desc", { max: maxDevs }))}</p>
+      </div>`;
+      return;
+    }
+
+    listEl.innerHTML = devices.map((dev) => {
+      const id = String(dev.deviceId || "");
+      const cfg = (dev.config && typeof dev.config === "object") ? dev.config : {};
+      const online = Boolean(dev.online);
+      const metaParts = [id];
+      if (dev.fw) metaParts.push(t("srgb_meta_fw", { fw: dev.fw }));
+      metaParts.push(t("srgb_meta_rev", { rev: Number(dev.rev) || 0 }));
+
+      const displayStyle = [0, 1, 2].includes(Number(cfg.displayStyle)) ? Number(cfg.displayStyle) : 2;
+      const unitMode = [0, 1, 2].includes(Number(cfg.unitMode)) ? Number(cfg.unitMode) : 0;
+      const sceneEnabled = Boolean(cfg.sceneEnabled);
+      const daySnoozeMin = [10, 15, 30].includes(Number(cfg.daySnoozeMin)) ? Number(cfg.daySnoozeMin) : 15;
+      const nightEnabled = cfg.nightEnabled !== false;
+      const nightStartStr = srgbMinsToTime(cfg.nightStartMin !== undefined ? cfg.nightStartMin : 1350);
+      const nightEndStr = srgbMinsToTime(cfg.nightEndMin !== undefined ? cfg.nightEndMin : 450);
+      const nightSnoozeMin = [15, 30, 45, 60].includes(Number(cfg.nightSnoozeMin)) ? Number(cfg.nightSnoozeMin) : 30;
+      const browserTz = Math.max(-720, Math.min(840, -new Date().getTimezoneOffset()));
+      const tzOffsetMin =
+        Number(dev.rev) > 0 && Number.isFinite(Number(cfg.tzOffsetMin))
+          ? Number(cfg.tzOffsetMin)
+          : browserTz;
+
+      const configFieldsHtml = `
+        <div class="srgb-section">
+          <div class="srgb-grid">
+            <label class="span-2">
+              <span>${escHtml(t("srgb_field_name"))}</span>
+              <input type="text" name="name" maxlength="48" value="${escHtml(dev.name || "")}" placeholder="${escHtml(t("srgb_field_name_ph"))}" />
+            </label>
+            <label>
+              <span>${escHtml(t("srgb_field_style"))}</span>
+              <select name="displayStyle">
+                <option value="0"${displayStyle === 0 ? " selected" : ""}>${escHtml(t("srgb_style_0"))}</option>
+                <option value="1"${displayStyle === 1 ? " selected" : ""}>${escHtml(t("srgb_style_1"))}</option>
+                <option value="2"${displayStyle === 2 ? " selected" : ""}>${escHtml(t("srgb_style_2"))}</option>
+              </select>
+            </label>
+            <label>
+              <span>${escHtml(t("srgb_field_unit"))}</span>
+              <select name="unitMode">
+                <option value="0"${unitMode === 0 ? " selected" : ""}>${escHtml(t("srgb_unit_0"))}</option>
+                <option value="1"${unitMode === 1 ? " selected" : ""}>${escHtml(t("srgb_unit_1"))}</option>
+                <option value="2"${unitMode === 2 ? " selected" : ""}>${escHtml(t("srgb_unit_2"))}</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="srgb-section">
+          <div class="srgb-toggle-stack">
+            <div class="srgb-toggle-item">
+              <div class="srgb-toggle-item-copy">
+                <strong>${escHtml(t("srgb_field_scene"))}</strong>
+                <small>${escHtml(t("srgb_field_scene_desc"))}</small>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" name="sceneEnabled" class="srgb-dnd-toggle"${sceneEnabled ? " checked" : ""} />
+                <span class="toggle-track" aria-hidden="true"></span>
+              </label>
+            </div>
+          </div>
+          <div class="srgb-sub-panel srgb-dnd-body${sceneEnabled ? "" : " hidden"}">
+            <div class="srgb-grid">
+              <label>
+                <span>${escHtml(t("srgb_field_day_snooze"))}</span>
+                <select name="daySnoozeMin">
+                  ${[10, 15, 30].map((m) => `<option value="${m}"${daySnoozeMin === m ? " selected" : ""}>${escHtml(t("srgb_snooze_min", { mins: m }))}</option>`).join("")}
+                </select>
+              </label>
+              <label>
+                <span>${escHtml(t("srgb_field_tz"))}</span>
+                <div class="srgb-tz-row">
+                  <select name="tzOffsetMin">${srgbBuildTzOptions(tzOffsetMin)}</select>
+                  <button type="button" class="chip srgb-tz-local-btn">${escHtml(t("srgb_btn_use_local_tz"))}</button>
+                </div>
+              </label>
+            </div>
+            <div class="srgb-toggle-stack">
+              <div class="srgb-toggle-item">
+                <div class="srgb-toggle-item-copy">
+                  <strong>${escHtml(t("srgb_field_night"))}</strong>
+                  <small>${escHtml(t("srgb_field_night_desc"))}</small>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" name="nightEnabled" class="srgb-night-toggle"${nightEnabled ? " checked" : ""} />
+                  <span class="toggle-track" aria-hidden="true"></span>
+                </label>
+              </div>
+            </div>
+            <div class="srgb-sub-panel srgb-night-body${nightEnabled ? "" : " hidden"}">
+              <div class="srgb-grid">
+                <label>
+                  <span>${escHtml(t("srgb_field_night_start"))}</span>
+                  <input type="time" name="nightStartTime" value="${escHtml(nightStartStr)}" />
+                </label>
+                <label>
+                  <span>${escHtml(t("srgb_field_night_end"))}</span>
+                  <input type="time" name="nightEndTime" value="${escHtml(nightEndStr)}" />
+                </label>
+                <label class="span-2">
+                  <span>${escHtml(t("srgb_field_night_snooze"))}</span>
+                  <select name="nightSnoozeMin">
+                    ${[15, 30, 45, 60].map((m) => `<option value="${m}"${nightSnoozeMin === m ? " selected" : ""}>${escHtml(t("srgb_snooze_min", { mins: m }))}</option>`).join("")}
+                  </select>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      return `<article class="srgb-card" data-device-id="${escHtml(id)}">
+        <div class="srgb-card-head">
+          <div class="srgb-card-title-wrap">
+            <div class="srgb-card-title-row">
+              <span class="srgb-status-pill ${online ? "online" : "offline"}"><i class="srgb-dot"></i>${escHtml(online ? t("srgb_online") : t("srgb_offline"))}</span>
+              <strong class="srgb-card-name">${escHtml(dev.name || id)}</strong>
+            </div>
+            <div class="srgb-meta-line">${escHtml(metaParts.join(" · "))}</div>
+          </div>
+          <button type="button" class="btn btn-sm btn-danger srgb-del-btn" data-device-id="${escHtml(id)}" data-device-name="${escHtml(dev.name || id)}">${escHtml(t("srgb_btn_delete"))}</button>
+        </div>
+
+        <form class="srgb-form" data-device-id="${escHtml(id)}">
+          ${configFieldsHtml}
+          <div class="srgb-card-foot">
+            <button type="submit" class="btn btn-primary btn-sm">${escHtml(t("srgb_btn_save"))}</button>
+            <span class="status-msg srgb-card-status"></span>
+          </div>
+        </form>
+      </article>`;
+    }).join("");
+  }
+
+  async function loadSugerRgbDevices() {
+    if (!state.secretHash) {
+      state.sugerRgbDevices = [];
+      state.sugerRgbTokenInfo = null;
+      state.sugerRgbLoaded = false;
+      renderSugerRgbPanel();
+      renderSettingsNav();
+      return;
+    }
+    const stEl = $("srgbGlobalStatus");
+    if (stEl) {
+      stEl.className = "status-msg";
+      stEl.textContent = "";
+    }
+    try {
+      const res = await apiFetch("/api/v1/yoyi/suger-rgb/devices", { headers: authHeaders(false) });
+      state.sugerRgbDevices = Array.isArray(res.devices) ? res.devices : [];
+      state.sugerRgbMaxDevices = Number(res.maxDevices) || 16;
+      state.sugerRgbTokenInfo = res.tokenInfo || null;
+      state.sugerRgbLoaded = true;
+      renderSugerRgbPanel();
+      renderSettingsNav();
+    } catch (err) {
+      if (stEl) {
+        stEl.className = "status-msg err";
+        stEl.textContent = err.message;
+      }
+    }
+  }
+
+  async function generateAndCopySugerRgbLink(rotate = false) {
+    if (!state.secretHash) {
+      openAuthModal();
+      return;
+    }
+    if (rotate && !confirm(t("srgb_rotate_confirm"))) return;
+    const stEl = $("srgbLinkStatus");
+    if (stEl) {
+      stEl.className = "status-msg";
+      stEl.textContent = "";
+    }
+    try {
+      const res = await apiFetch("/api/v1/yoyi/suger-rgb/token", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify(rotate ? { rotate: true } : {}),
+      });
+      state.sugerRgbTokenInfo = {
+        subjectId: res.subjectId,
+        name: res.name,
+        roles: res.roles,
+        token: res.token,
+        connectUrl: res.connectUrl,
+      };
+      renderSugerRgbPanel();
+      try {
+        if (navigator.clipboard && res.connectUrl) {
+          await navigator.clipboard.writeText(res.connectUrl);
+        }
+      } catch {}
+      if (stEl) {
+        stEl.className = "status-msg";
+        stEl.textContent = rotate ? t("srgb_link_rotated") : t("srgb_link_copied");
+      }
+      if (rotate) {
+        loadSugerRgbDevices();
+      }
+      loadSettingsData();
+    } catch (err) {
+      if (stEl) {
+        stEl.className = "status-msg err";
+        stEl.textContent = err.message;
+      }
+    }
   }
 
   function renderConnectGuide() {
@@ -2352,16 +2673,18 @@
     renderSourcePanel();
     renderChannelEditor();
     renderSharePanels();
+    renderSugerRgbPanel();
     renderSettingsNav();
     applyRetentionSelection(state.retentionDays);
     loadCurrentVersion();
     loadQuotaReport();
     if (!state.secretHash) return;
     try {
-      const [alertCfg, subjects, conn] = await Promise.all([
+      const [alertCfg, subjects, conn, srgb] = await Promise.all([
         apiFetch("/api/v2/notifications/config", { headers: authHeaders(false) }),
         apiFetch("/api/v2/authorization/subjects", { headers: authHeaders(false) }),
         apiFetch("/api/v2/connectors/config", { headers: authHeaders(false) }),
+        apiFetch("/api/v1/yoyi/suger-rgb/devices", { headers: authHeaders(false) }).catch(() => null),
       ]);
       state.alertConfig = alertCfg;
       syncAlertThresholdInputs();
@@ -2380,8 +2703,15 @@
               : "";
         }
       }
+      if (srgb && Array.isArray(srgb.devices)) {
+        state.sugerRgbDevices = srgb.devices;
+        state.sugerRgbMaxDevices = Number(srgb.maxDevices) || 16;
+        state.sugerRgbTokenInfo = srgb.tokenInfo || null;
+        state.sugerRgbLoaded = true;
+      }
       renderSourcePanel();
       renderSharePanels();
+      renderSugerRgbPanel();
       renderSettingsNav();
     } catch {}
   }
@@ -2656,6 +2986,143 @@
     setInterval(updateLiveClocks, 5_000);
 
     $("btnRefreshQuota").addEventListener("click", loadQuotaReport);
+    $("btnRefreshSugerRgb")?.addEventListener("click", loadSugerRgbDevices);
+    $("btnSrgbUnlock")?.addEventListener("click", openAuthModal);
+    $("btnSrgbOneClickLink")?.addEventListener("click", () => generateAndCopySugerRgbLink(false));
+    $("btnSrgbRotateLink")?.addEventListener("click", () => generateAndCopySugerRgbLink(true));
+
+    $("st-pane-sugerrgb")?.addEventListener("click", async (e) => {
+      const tzBtn = e.target.closest(".srgb-tz-local-btn");
+      if (tzBtn) {
+        const sel = tzBtn.closest(".srgb-tz-row")?.querySelector("select[name='tzOffsetMin']");
+        if (sel) {
+          const localOffset = -new Date().getTimezoneOffset();
+          if (!Array.from(sel.options).some((o) => Number(o.value) === localOffset)) {
+            const opt = document.createElement("option");
+            opt.value = String(localOffset);
+            opt.textContent = srgbFormatTz(localOffset);
+            sel.appendChild(opt);
+          }
+          sel.value = String(localOffset);
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest(".srgb-del-btn[data-device-id]");
+      if (delBtn) {
+        if (!state.secretHash) {
+          openAuthModal();
+          return;
+        }
+        const deviceId = delBtn.getAttribute("data-device-id") || "";
+        const name = delBtn.getAttribute("data-device-name") || deviceId;
+        if (!confirm(t("srgb_delete_confirm", { name }))) return;
+        delBtn.disabled = true;
+        try {
+          await apiFetch(`/api/v1/yoyi/suger-rgb/devices/${encodeURIComponent(deviceId)}`, {
+            method: "DELETE",
+            headers: authHeaders(false),
+          });
+          state.sugerRgbDevices = (state.sugerRgbDevices || []).filter((d) => d.deviceId !== deviceId);
+          renderSugerRgbPanel();
+          renderSettingsNav();
+          const gSt = $("srgbGlobalStatus");
+          if (gSt) {
+            gSt.className = "status-msg";
+            gSt.textContent = t("srgb_deleted_ok");
+          }
+        } catch (err) {
+          delBtn.disabled = false;
+          const gSt = $("srgbGlobalStatus");
+          if (gSt) {
+            gSt.className = "status-msg err";
+            gSt.textContent = err.message;
+          }
+        }
+      }
+    });
+
+    $("st-pane-sugerrgb")?.addEventListener("change", (e) => {
+      const dndToggle = e.target.closest(".srgb-dnd-toggle");
+      if (dndToggle) {
+        const body = dndToggle.closest(".srgb-section")?.querySelector(".srgb-dnd-body");
+        if (body) body.classList.toggle("hidden", !dndToggle.checked);
+        return;
+      }
+      const nightToggle = e.target.closest(".srgb-night-toggle");
+      if (nightToggle) {
+        const body = nightToggle.closest(".srgb-dnd-body")?.querySelector(".srgb-night-body");
+        if (body) body.classList.toggle("hidden", !nightToggle.checked);
+      }
+    });
+
+    $("st-pane-sugerrgb")?.addEventListener("submit", async (e) => {
+      const form = e.target.closest(".srgb-form");
+      if (!form) return;
+      e.preventDefault();
+      if (!state.secretHash) {
+        openAuthModal();
+        return;
+      }
+      const deviceId = form.getAttribute("data-device-id") || "";
+      const stEl = form.querySelector(".srgb-card-status");
+      const saveBtn = form.querySelector("button[type='submit']");
+      const nameVal = (form.querySelector("input[name='name']")?.value || "").trim();
+      const browserTz = Math.max(-720, Math.min(840, -new Date().getTimezoneOffset()));
+
+      const config = {
+        displayStyle: Number(form.querySelector("select[name='displayStyle']")?.value || 2),
+        unitMode: Number(form.querySelector("select[name='unitMode']")?.value || 0),
+        sceneEnabled: Boolean(form.querySelector("input[name='sceneEnabled']")?.checked),
+        dayAlertOnly: true,
+        daySnoozeMin: Number(form.querySelector("select[name='daySnoozeMin']")?.value || 15),
+        nightEnabled: Boolean(form.querySelector("input[name='nightEnabled']")?.checked),
+        nightStartMin: srgbTimeToMins(form.querySelector("input[name='nightStartTime']")?.value, 1350),
+        nightEndMin: srgbTimeToMins(form.querySelector("input[name='nightEndTime']")?.value, 450),
+        nightBehavior: 1,
+        nightSnoozeMin: Number(form.querySelector("select[name='nightSnoozeMin']")?.value || 30),
+        tzOffsetMin: Number(form.querySelector("select[name='tzOffsetMin']")?.value ?? browserTz),
+      };
+
+      if (saveBtn) saveBtn.disabled = true;
+      if (stEl) {
+        stEl.className = "status-msg srgb-card-status";
+        stEl.textContent = "";
+      }
+      try {
+        const res = await apiFetch(`/api/v1/yoyi/suger-rgb/devices/${encodeURIComponent(deviceId)}`, {
+          method: "PUT",
+          headers: authHeaders(),
+          body: JSON.stringify({ name: nameVal, config }),
+        });
+        if (res.device) {
+          state.sugerRgbDevices = (state.sugerRgbDevices || []).map((d) =>
+            d.deviceId === deviceId ? res.device : d,
+          );
+          renderSugerRgbPanel();
+          renderSettingsNav();
+          const freshCard = document.querySelector(`.srgb-card[data-device-id="${deviceId}"] .srgb-card-status`);
+          if (freshCard) {
+            freshCard.className = "status-msg srgb-card-status";
+            if (!res.configChanged) {
+              freshCard.textContent = t("srgb_saved_name");
+            } else if (res.pushed) {
+              freshCard.textContent = t("srgb_saved_pushed", { rev: res.device.rev });
+            } else {
+              freshCard.textContent = t("srgb_saved_pending", { rev: res.device.rev });
+            }
+          }
+        }
+      } catch (err) {
+        if (stEl) {
+          stEl.className = "status-msg err srgb-card-status";
+          stEl.textContent = err.message;
+        }
+      } finally {
+        if (saveBtn) saveBtn.disabled = false;
+      }
+    });
+
     $("btnCheckUpdate")?.addEventListener("click", () => loadVersionInfo(true));
     $("retentionOptGroup")?.addEventListener("click", async (e) => {
       const btn = e.target.closest(".retention-opt[data-retention]");
@@ -5059,6 +5526,9 @@
       state.secretHash = "";
       state.secretPlain = "";
       state.revealSecrets = false;
+      state.sugerRgbDevices = [];
+      state.sugerRgbTokenInfo = null;
+      state.sugerRgbLoaded = false;
       localStorage.removeItem("ls_secret_sha1");
       sessionStorage.removeItem("ls_secret_session");
       applyI18n();

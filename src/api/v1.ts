@@ -1,4 +1,16 @@
 import type { AuthService } from "../auth/auth-service";
+import {
+  MAX_SUGER_RGB_DEVICES,
+  type LampCommand,
+  type SugerRgbDeviceRecord,
+  type SugerRgbRegistry,
+  buildSugerRgbTokenInfo,
+  ensureSugerRgbToken,
+  findSugerRgbSubject,
+  isValidDeviceId,
+  isValidLampCommand,
+  toPublicDevice,
+} from "../domain/suger-rgb";
 import type { DeviceStatusRepository } from "../store/devicestatus-repo";
 import type { EntriesRepository } from "../store/entries-repo";
 import type { GenericDocumentsRepository, ProfilesRepository } from "../store/generic-repo";
@@ -40,6 +52,14 @@ export interface ApiV1Deps {
   food: GenericDocumentsRepository;
   activity: GenericDocumentsRepository;
   settings: GenericDocumentsRepository;
+  sugerRgb?: SugerRgbRegistry;
+  sugerRgbRealtime?: {
+    getOnlineIds: () => Set<string>;
+    pushConfig: (device: Pick<SugerRgbDeviceRecord, "deviceId" | "rev" | "config">) => boolean;
+    sendCmd: (deviceId: string, cmd: LampCommand, minutes?: number) => boolean;
+    onDeviceDeleted: (deviceId: string) => void;
+    onAuthRevoked: (opts: { subjectId?: string; anonymousOnly?: boolean }) => void;
+  };
   storage: DurableObjectStorage;
   env: StoreEnvSnapshot;
   onMutation?: (collection: CollectionName, saved: readonly Record<string, unknown>[]) => void;
@@ -411,6 +431,136 @@ export async function handleApiV1(
       return jsonResponse({ ok: 1, n: removedIds.length });
     }
     throw new HttpError(405, "method_not_allowed", "Method not allowed");
+  }
+
+  // --- /api/v1/yoyi/suger-rgb/* (Admin-only Suger RGB hardware lamp management) ---
+  if (head === "yoyi" && (segments[1] ?? "").toLowerCase() === "suger-rgb") {
+    deps.auth.requirePermission(authCtx, "admin");
+    if (!deps.sugerRgb || !deps.sugerRgbRealtime) {
+      throw new HttpError(501, "suger_rgb_unavailable", "Suger RGB manager is not configured");
+    }
+    const resource = (segments[2] ?? "").toLowerCase();
+
+    // GET /api/v1/yoyi/suger-rgb/devices
+    if (resource === "devices" && !segments[3]) {
+      if (method !== "GET" && method !== "HEAD") {
+        throw new HttpError(405, "method_not_allowed", "Method not allowed");
+      }
+      const onlineIds = deps.sugerRgbRealtime.getOnlineIds();
+      const existingSubj = findSugerRgbSubject(deps.auth);
+      const tokenInfo = existingSubj ? buildSugerRgbTokenInfo(existingSubj, url.origin) : null;
+      const devices = deps.sugerRgb.listDevices().map((d) => toPublicDevice(d, onlineIds.has(d.deviceId)));
+      return jsonResponse({
+        status: "ok",
+        maxDevices: MAX_SUGER_RGB_DEVICES,
+        hasToken: tokenInfo !== null,
+        tokenInfo,
+        devices,
+      });
+    }
+
+    // POST /api/v1/yoyi/suger-rgb/token
+    if (resource === "token" && !segments[3]) {
+      if (method !== "POST") {
+        throw new HttpError(405, "method_not_allowed", "Method not allowed");
+      }
+      const { items } = await parseDocumentPayload(request);
+      const body = items[0] ?? {};
+      const rotate = body.rotate === true;
+      const issued = ensureSugerRgbToken(deps.auth, url.origin, {
+        rotate,
+        onRevoked: (subjectId) => deps.sugerRgbRealtime?.onAuthRevoked({ subjectId }),
+      });
+      return jsonResponse({
+        status: "ok",
+        ...issued,
+      });
+    }
+
+    // /api/v1/yoyi/suger-rgb/devices/:deviceId[/cmd]
+    if (resource === "devices" && segments[3]) {
+      const deviceId = segments[3].trim();
+      if (!isValidDeviceId(deviceId)) {
+        throw new HttpError(400, "invalid_device_id", "deviceId must be a 12-character lowercase hex string");
+      }
+      const action = (segments[4] ?? "").toLowerCase();
+
+      // POST /api/v1/yoyi/suger-rgb/devices/:deviceId/cmd
+      if (action === "cmd") {
+        if (method !== "POST") {
+          throw new HttpError(405, "method_not_allowed", "Method not allowed");
+        }
+        const existing = deps.sugerRgb.getDevice(deviceId);
+        if (!existing) {
+          throw new HttpError(404, "device_not_found", `Suger RGB device not found: ${deviceId}`);
+        }
+        const { items } = await parseDocumentPayload(request);
+        const body = items[0] ?? {};
+        if (!isValidLampCommand(body.cmd)) {
+          throw new HttpError(400, "invalid_cmd", "cmd must be one of: identify, snooze, unsnooze");
+        }
+        let minutes: number | undefined;
+        if (body.cmd === "snooze" && body.minutes !== undefined && body.minutes !== null && body.minutes !== "") {
+          const parsedMin = Number(body.minutes);
+          if (!Number.isFinite(parsedMin) || parsedMin < 1 || parsedMin > 120) {
+            throw new HttpError(400, "invalid_minutes", "minutes must be between 1 and 120");
+          }
+          minutes = Math.round(parsedMin);
+        }
+        const sent = deps.sugerRgbRealtime.sendCmd(deviceId, body.cmd, minutes);
+        if (!sent) {
+          return jsonResponse({ ok: false, offline: true, deviceId, cmd: body.cmd });
+        }
+        return jsonResponse({
+          ok: true,
+          offline: false,
+          deviceId,
+          cmd: body.cmd,
+          ...(minutes !== undefined ? { minutes } : {}),
+        });
+      }
+
+      if (action) {
+        throw new HttpError(404, "not_found", `Unknown Suger RGB device action: ${action}`);
+      }
+
+      // PUT /api/v1/yoyi/suger-rgb/devices/:deviceId
+      if (method === "PUT") {
+        const { items } = await parseDocumentPayload(request);
+        const body = items[0] ?? {};
+        const updated = deps.sugerRgb.updateDevice(deviceId, {
+          ...(Object.prototype.hasOwnProperty.call(body, "name") ? { name: body.name } : {}),
+          ...(Object.prototype.hasOwnProperty.call(body, "config") ? { config: body.config } : {}),
+        });
+        if (!updated) {
+          throw new HttpError(404, "device_not_found", `Suger RGB device not found: ${deviceId}`);
+        }
+        const pushed = updated.configChanged
+          ? deps.sugerRgbRealtime.pushConfig(updated.device)
+          : false;
+        const online = deps.sugerRgbRealtime.getOnlineIds().has(deviceId);
+        return jsonResponse({
+          status: "ok",
+          device: toPublicDevice(updated.device, online),
+          configChanged: updated.configChanged,
+          pushed,
+        });
+      }
+
+      // DELETE /api/v1/yoyi/suger-rgb/devices/:deviceId
+      if (method === "DELETE") {
+        const removed = deps.sugerRgb.deleteDevice(deviceId);
+        if (!removed) {
+          throw new HttpError(404, "device_not_found", `Suger RGB device not found: ${deviceId}`);
+        }
+        deps.sugerRgbRealtime.onDeviceDeleted(deviceId);
+        return jsonResponse({ ok: true, removed: 1, deviceId });
+      }
+
+      throw new HttpError(405, "method_not_allowed", "Method not allowed");
+    }
+
+    throw new HttpError(404, "not_found", `Unknown Suger RGB endpoint: ${url.pathname}`);
   }
 
   throw new HttpError(404, "not_found", `Unknown API v1 endpoint: ${url.pathname}`);

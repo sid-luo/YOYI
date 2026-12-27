@@ -4,12 +4,17 @@ import { HttpError, corsHeaders, jsonResponse } from "../api/http-utils";
 import { handlePebble } from "../api/pebble";
 import {
   type PollingSessionStore,
+  type SocketAttachment,
   acceptRealtimeWebSocket,
   broadcastAlertEvents,
   broadcastDataUpdate,
+  closeDuplicateLampSockets,
   disconnectRevokedSockets,
+  disconnectSugerRgbDevice,
+  getOnlineSugerRgbDeviceIds,
   handleRealtimeClose,
   handleRealtimeMessage,
+  sendFrameToSugerRgbDevice,
 } from "../api/realtime";
 import { handleApiV1 } from "../api/v1";
 import { handleApiV2 } from "../api/v2";
@@ -23,6 +28,16 @@ import {
 } from "../domain/alerts";
 import { computeProperties } from "../domain/pills";
 import { MaintenanceService, QuotaMeter } from "../domain/quota-and-maintenance";
+import {
+  MAX_SUGER_RGB_DEVICES,
+  SugerRgbRegistry,
+  buildLampAckFrame,
+  buildLampCmdFrame,
+  buildLampConfigFrame,
+  buildLampGlucoseFrame,
+  isValidDeviceId,
+  isValidVariant,
+} from "../domain/suger-rgb";
 import { type CollectionName, type EntryDoc, type Env, extractEnvSnapshot } from "../types";
 import { DeviceStatusRepository } from "./devicestatus-repo";
 import { EntriesRepository } from "./entries-repo";
@@ -44,6 +59,7 @@ export class LightscoutStore extends DurableObject<Env> {
   readonly connector: UpstreamConnectorService;
   readonly quotaMeter: QuotaMeter;
   readonly maintenance: MaintenanceService;
+  readonly sugerRgb: SugerRgbRegistry;
   private readonly pollingSessions: PollingSessionStore = new Map();
   private lastScheduledAlarmMs: number | null = null;
   /** Optional custom fetch override for unit tests inspecting outbound pushes, connectors & migrations */
@@ -72,6 +88,7 @@ export class LightscoutStore extends DurableObject<Env> {
     this.alerts = new AlertEngine(ctx.storage.sql, preloadedMeta);
     this.connector = new UpstreamConnectorService(ctx.storage.sql, preloadedMeta);
     this.maintenance = new MaintenanceService(ctx.storage.sql, preloadedMeta);
+    this.sugerRgb = new SugerRgbRegistry(ctx.storage.sql, preloadedMeta);
   }
 
   private scheduleNextAlarm(nowMs = Date.now(), knownLatestSgvDateMs?: number): void {
@@ -277,7 +294,10 @@ export class LightscoutStore extends DurableObject<Env> {
               now,
             )
         : undefined;
-      broadcastDataUpdate(this.ctx, collection, saved, lazyProps);
+      broadcastDataUpdate(this.ctx, collection, saved, lazyProps, "create", {
+        units: envSnap.DISPLAY_UNITS,
+        ...(collection === "entries" ? { latestSgv: () => getLatestTwoSgvs()[0] ?? null } : {}),
+      });
     }
 
     if (collection === "devicestatus") {
@@ -328,6 +348,70 @@ export class LightscoutStore extends DurableObject<Env> {
     }
   }
 
+  private handleLampHello(
+    ws: WebSocket,
+    att: SocketAttachment,
+    payload: Record<string, unknown>,
+    envSnap: ReturnType<typeof extractEnvSnapshot>,
+  ): void {
+    if (!att.authorized || !att.authMethod || att.authMethod === "default") {
+      ws.send(JSON.stringify({ type: "lamp_error", code: "token_required" }));
+      return;
+    }
+    const deviceId = payload.deviceId;
+    const variant = payload.variant;
+    if (!isValidDeviceId(deviceId) || !isValidVariant(variant)) {
+      ws.send(JSON.stringify({ type: "lamp_error", code: "invalid_hello" }));
+      return;
+    }
+
+    const now = Date.now();
+    const reg = this.sugerRgb.registerHello(
+      {
+        deviceId,
+        variant,
+        fw: payload.fw,
+        remoteRev: payload.remoteRev,
+        config: payload.config,
+      },
+      now,
+    );
+
+    if (!reg.ok) {
+      ws.send(
+        JSON.stringify({
+          type: "lamp_error",
+          code: reg.code,
+          maxDevices: MAX_SUGER_RGB_DEVICES,
+        }),
+      );
+      return;
+    }
+
+    att.clientRole = "suger_rgb";
+    att.lampDeviceId = deviceId;
+    att.lampVariant = variant;
+    ws.serializeAttachment(att);
+
+    // Gracefully retire any stale half-open duplicate sockets for the same physical lamp
+    closeDuplicateLampSockets(this.ctx, deviceId, ws);
+
+    // 1. Immediately push latest SGV (if any) + server clock & display units
+    const latestSgv = this.entries.list({
+      filters: [{ field: "type", op: "eq", value: "sgv" }],
+      count: 1,
+      skip: 0,
+    })[0] ?? null;
+    ws.send(buildLampGlucoseFrame(latestSgv, envSnap.DISPLAY_UNITS, now));
+
+    // 2. Push cloud config ONLY when cloud rev > 0 and cloud rev > device's remoteRev
+    if (reg.shouldPushConfig) {
+      ws.send(buildLampConfigFrame(reg.device));
+    } else {
+      ws.send(buildLampAckFrame(deviceId, reg.device.rev, now));
+    }
+  }
+
   private buildRealtimeHooks(envSnap: ReturnType<typeof extractEnvSnapshot>) {
     return {
       auth: this.auth,
@@ -340,6 +424,9 @@ export class LightscoutStore extends DurableObject<Env> {
           [],
           group === "all" ? ["urgent_low", "low", "high", "urgent_high", "rapid", "stale"] : [group],
         );
+      },
+      onLampHello: (ws: WebSocket, att: SocketAttachment, payload: Record<string, unknown>) => {
+        this.handleLampHello(ws, att, payload, envSnap);
       },
     };
   }
@@ -463,6 +550,20 @@ export class LightscoutStore extends DurableObject<Env> {
         connector: this.connector,
         quotaMeter: this.quotaMeter,
         maintenance: this.maintenance,
+        sugerRgb: this.sugerRgb,
+        sugerRgbRealtime: {
+          getOnlineIds: () => getOnlineSugerRgbDeviceIds(this.ctx),
+          pushConfig: (device: Parameters<typeof buildLampConfigFrame>[0]) =>
+            sendFrameToSugerRgbDevice(this.ctx, device.deviceId, buildLampConfigFrame(device)) > 0,
+          sendCmd: (deviceId: string, cmd: Parameters<typeof buildLampCmdFrame>[1], minutes?: number) =>
+            sendFrameToSugerRgbDevice(this.ctx, deviceId, buildLampCmdFrame(deviceId, cmd, minutes)) > 0,
+          onDeviceDeleted: (deviceId: string) => {
+            disconnectSugerRgbDevice(this.ctx, deviceId);
+          },
+          onAuthRevoked: (opts: { subjectId?: string; anonymousOnly?: boolean }) => {
+            disconnectRevokedSockets(this.ctx, opts, this.pollingSessions);
+          },
+        },
         storage: this.ctx.storage,
         sql: this.ctx.storage.sql,
         env: envSnap,

@@ -10,7 +10,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261215f" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261215f" />
   <link rel="manifest" href="/manifest.webmanifest?v=20261216m" />
-  <link rel="stylesheet" href="/app.css?v=20261218m" />
+  <link rel="stylesheet" href="/app.css?v=20261227b" />
 </head>
 <body class="is-dashboard">
   <header id="lsTopbar" class="topbar">
@@ -302,7 +302,7 @@
         <div class="app-sub-meta">
           <strong>YOYI</strong>
           <span class="about-sep" aria-hidden="true">·</span>
-          <span class="app-sub-ver" data-app-ver>v20261217</span>
+          <span class="app-sub-ver" data-app-ver>v20261227</span>
           <span class="about-sep" aria-hidden="true">·</span>
           <span>AGPL-3.0</span>
         </div>
@@ -404,7 +404,7 @@
           <div class="app-sub-meta">
             <strong>YOYI</strong>
             <span class="about-sep" aria-hidden="true">·</span>
-            <span class="app-sub-ver" data-app-ver>v20261217</span>
+            <span class="app-sub-ver" data-app-ver>v20261227</span>
             <span class="about-sep" aria-hidden="true">·</span>
             <span>AGPL-3.0</span>
           </div>
@@ -481,6 +481,22 @@
                 </span>
                 <span class="st-nav-right">
                   <span id="stBadgeShare" class="st-badge">--</span>
+                  <span class="st-chevron">›</span>
+                </span>
+              </button>
+
+              <button class="st-nav-item" type="button" data-st-sec="sugerrgb">
+                <span class="st-nav-left">
+                  <span class="st-nav-ico" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1v.2h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>
+                  </span>
+                  <span class="st-nav-text">
+                    <span class="st-nav-title" data-i18n="st_nav_suger_rgb">Suger RGB</span>
+                    <span class="st-nav-sub" data-i18n="st_nav_suger_rgb_sub">血糖灯接入与远程控灯</span>
+                  </span>
+                </span>
+                <span class="st-nav-right">
+                  <span id="stBadgeSugerRgb" class="st-badge">--</span>
                   <span class="st-chevron">›</span>
                 </span>
               </button>
@@ -889,6 +905,45 @@
             </details>
           </div>
 
+          <!-- PANE 3.5: Suger RGB Lamp Management -->
+          <div id="st-pane-sugerrgb" class="st-pane">
+            <div class="st-pane-head">
+              <div>
+                <h2 data-i18n="srgb_title">Suger RGB 管理</h2>
+                <p class="st-pane-desc" data-i18n="srgb_desc">管理已连入的 Suger RGB 血糖灯，支持实时配置同步与远程控制。</p>
+              </div>
+              <button id="btnRefreshSugerRgb" class="chip" type="button" data-i18n="refresh">刷新</button>
+            </div>
+
+            <div class="st-block">
+              <div class="st-block-head">
+                <span class="st-block-title" data-i18n="srgb_link_title">Suger RGB 专用接入链接</span>
+                <span id="srgbLinkStatus" class="status-msg"></span>
+              </div>
+              <p class="hint srgb-link-note" data-i18n="srgb_link_note">无论站点处于公开模式还是私密模式，均须使用下方带只读 Token 的专用链接接入 Suger RGB，才能启用实时控灯与自动发现。</p>
+              <div id="srgbLockedBox" class="srgb-locked-box hidden">
+                <span class="hint" data-i18n="srgb_locked_hint">请先解锁管理员密钥，即可一键生成专用链接并管理已接入的灯光设备。</span>
+                <button id="btnSrgbUnlock" class="btn btn-primary btn-sm" type="button" data-i18n="st_unlock_now">立即解锁</button>
+              </div>
+              <div id="srgbTokenControls" class="srgb-token-controls hidden">
+                <div class="form-actions">
+                  <button id="btnSrgbOneClickLink" class="btn btn-primary btn-sm" type="button" data-i18n="srgb_btn_gen_copy">一键生成并复制 Suger RGB 专用链接</button>
+                  <button id="btnSrgbRotateLink" class="btn btn-sm hidden" type="button" data-i18n="srgb_btn_rotate">重置链接</button>
+                </div>
+                <div id="srgbTokenPreview"></div>
+              </div>
+            </div>
+
+            <div class="st-block">
+              <div class="st-block-head">
+                <span class="st-block-title" data-i18n="srgb_devices_title">已接入设备</span>
+                <span id="srgbDeviceCount" class="st-badge">0 / 16</span>
+              </div>
+              <div id="srgbGlobalStatus" class="status-msg"></div>
+              <div id="srgbDeviceList" class="srgb-device-list"></div>
+            </div>
+          </div>
+
           <!-- PANE 4: 3-Step Old Nightscout Migration -->
           <div id="st-pane-migrate" class="st-pane">
             <div class="st-pane-head">
@@ -1032,7 +1087,7 @@
         <div class="app-sub-meta">
           <strong>YOYI</strong>
           <span class="about-sep" aria-hidden="true">·</span>
-          <span class="app-sub-ver" data-app-ver>v20261217</span>
+          <span class="app-sub-ver" data-app-ver>v20261227</span>
           <span class="about-sep" aria-hidden="true">·</span>
           <span>AGPL-3.0</span>
         </div>
@@ -1109,6 +1164,6 @@
     <button id="lsToastAction" class="ls-toast-btn hidden" type="button"></button>
   </div>
 
-  <script src="/app.js?v=20261218m" defer></script>
+  <script src="/app.js?v=20261227b" defer></script>
 </body>
 </html>
