@@ -51,7 +51,11 @@ export interface ApiV3Deps {
   settings: GenericDocumentsRepository;
   storage: DurableObjectStorage;
   env: StoreEnvSnapshot;
-  onMutation?: (collection: CollectionName, saved: readonly Record<string, unknown>[]) => void;
+  onMutation?: (
+    collection: CollectionName,
+    saved: readonly Record<string, unknown>[],
+    eventType?: "create" | "update",
+  ) => void;
   onDelete?: (collection: CollectionName, ids: readonly string[]) => void;
 }
 
@@ -135,6 +139,23 @@ function isNotModified(request: Request, modifiedMs: number | null): boolean {
   return Math.floor(modifiedMs / 1000) * 1000 <= imsMs;
 }
 
+function formatV3Doc(
+  collection: CollectionName,
+  doc: Record<string, unknown>,
+  fields: string[] | null,
+): Record<string, unknown> {
+  // AAPS 4.0.2 kotlinx.serialization declares `RemoteTreatment.timestamp` as `Long?`.
+  // Normalize any ISO string `timestamp` (e.g. from API v1 Loop writes) to epoch ms for API v3!
+  let normalized = doc;
+  if (collection === "treatments" && typeof doc.timestamp === "string") {
+    const ms = parseTimestampMs(doc.timestamp);
+    normalized = { ...doc };
+    if (ms !== null) normalized.timestamp = ms;
+    else delete normalized.timestamp;
+  }
+  return projectFields(normalized, fields);
+}
+
 function projectFields(doc: Record<string, unknown>, fields: string[] | null): Record<string, unknown> {
   if (!fields) return doc;
   const out: Record<string, unknown> = {};
@@ -160,6 +181,40 @@ function computeApiPermissions(authCtx: AuthContext): Record<string, string> {
     perms[col] = flags;
   }
   return perms;
+}
+
+function stampV3CreateOrReplace(
+  raw: Record<string, unknown>,
+  authCtx: AuthContext,
+  nowMs: number,
+  existingSrvCreated?: unknown,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...raw };
+  // Nightscout 15.0.9 API v3 invariant:
+  // - `subject` is ALWAYS set by the server from the authenticated token/subject (cannot be spoofed by clients).
+  // - `srvCreated` marks API v3 records (used by AAPS 4.0.2 Full Sync `srvCreated$gt=0`) and is immutable once set.
+  out.subject = authCtx.subject;
+  out.srvCreated =
+    typeof existingSrvCreated === "number" && Number.isFinite(existingSrvCreated) && existingSrvCreated > 0
+      ? existingSrvCreated
+      : nowMs;
+  delete out.modifiedBy;
+  return out;
+}
+
+function sanitizeV3Patch(
+  rawPatch: Record<string, unknown>,
+  authCtx: AuthContext,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...rawPatch };
+  // Clients cannot forge or clear server-owned provenance fields via PATCH;
+  // Nightscout keeps original `subject` & `srvCreated` and records `modifiedBy`.
+  delete out.subject;
+  delete out.srvCreated;
+  delete out.srvModified;
+  delete out.isValid;
+  out.modifiedBy = authCtx.subject;
+  return out;
 }
 
 export async function handleApiV3(
@@ -250,7 +305,7 @@ export async function handleApiV3(
     return jsonResponse(
       {
         status: 200,
-        result: docs.map((d) => projectFields(d, parsed.fields)),
+        result: docs.map((d) => formatV3Doc(collection, d, parsed.fields)),
       },
       200,
       lastModifiedHeader(lastMs, true),
@@ -279,7 +334,7 @@ export async function handleApiV3(
       return jsonResponse(
         {
           status: 200,
-          result: docs.map((d) => projectFields(d, parsed.fields)),
+          result: docs.map((d) => formatV3Doc(collection, d, parsed.fields)),
         },
         200,
         lastModifiedHeader(maxMs ?? repo.lastModifiedMs(), true),
@@ -296,9 +351,19 @@ export async function handleApiV3(
         throw new HttpError(413, "batch_too_large", `Batch size exceeds maximum of ${MAX_V3_BATCH_ITEMS} documents`);
       }
 
+      const nowMs = Date.now();
       if (!wasArray && items.length === 1) {
-        const res = deps.storage.transactionSync(() => repo.upsertOneWithMeta(items[0]!));
-        if (!res.deduplicated) deps.onMutation?.(collection, [res.doc]);
+        const single = items[0]!;
+        const explicitId = single._id ?? single.identifier;
+        if (typeof explicitId === "string" && explicitId.trim().length > 0) {
+          const existingRaw = repo.getRawById(explicitId.trim());
+          if (existingRaw && !existingRaw.isValid) {
+            throw new HttpError(410, "gone", `Document ${explicitId.trim()} in ${collection} has been deleted`);
+          }
+        }
+        const stamped = stampV3CreateOrReplace(single, authCtx, nowMs);
+        const res = deps.storage.transactionSync(() => repo.upsertOneWithMeta(stamped, nowMs));
+        if (!res.deduplicated) deps.onMutation?.(collection, [res.doc], res.created ? "create" : "update");
         const identifier = String(res.doc._id ?? res.doc.identifier);
         const headers: Record<string, string> = {
           ...(lastModifiedHeader(res.modifiedMs) ?? {}),
@@ -325,8 +390,10 @@ export async function handleApiV3(
       }
 
       // Batch create (accepted by bulk importers & sync tools)
-      const results = deps.storage.transactionSync(() => items.map((item) => repo.upsertOneWithMeta(item)));
-      deps.onMutation?.(collection, results.map((r) => r.doc));
+      const results = deps.storage.transactionSync(() =>
+        items.map((item) => repo.upsertOneWithMeta(stampV3CreateOrReplace(item, authCtx, nowMs), nowMs)),
+      );
+      deps.onMutation?.(collection, results.map((r) => r.doc), "create");
       const lastMs = results[results.length - 1]?.modifiedMs ?? null;
       return jsonResponse(
         {
@@ -359,7 +426,7 @@ export async function handleApiV3(
     }
     const parsed = parseV3QueryParams(url.searchParams, 1, 1);
     return jsonResponse(
-      { status: 200, result: projectFields(raw.doc, parsed.fields) },
+      { status: 200, result: formatV3Doc(collection, raw.doc, parsed.fields) },
       200,
       lastModifiedHeader(raw.modifiedMs),
     );
@@ -369,13 +436,21 @@ export async function handleApiV3(
     deps.auth.requirePermission(authCtx, `api:${collection}:update`);
     const { items } = await parseDocumentPayload(request);
     if (items.length !== 1) throw new HttpError(400, "invalid_body", "PUT expects a single JSON document");
-    const docInput = { ...items[0]!, _id: identifier, identifier };
-    const res = deps.storage.transactionSync(() => repo.upsertOneWithMeta(docInput));
-    deps.onMutation?.(collection, [res.doc]);
+    const existingRaw = repo.getRawById(identifier);
+    if (existingRaw && !existingRaw.isValid) {
+      throw new HttpError(410, "gone", `Document ${identifier} in ${collection} has been deleted`);
+    }
+    const nowMs = Date.now();
+    const docInput = stampV3CreateOrReplace(
+      { ...items[0]!, _id: identifier, identifier },
+      authCtx,
+      nowMs,
+      existingRaw?.doc.srvCreated,
+    );
+    const res = deps.storage.transactionSync(() => repo.upsertOneWithMeta(docInput, nowMs));
+    deps.onMutation?.(collection, [res.doc], res.created ? "create" : "update");
     const status = res.created ? 201 : 200;
-    const body = res.created
-      ? { status: 201, identifier, lastModified: res.modifiedMs }
-      : { status: 200, lastModified: res.modifiedMs };
+    const body = { status, identifier, lastModified: res.modifiedMs };
     return jsonResponse(body, status, lastModifiedHeader(res.modifiedMs));
   }
 
@@ -383,10 +458,16 @@ export async function handleApiV3(
     deps.auth.requirePermission(authCtx, `api:${collection}:update`);
     const { items } = await parseDocumentPayload(request);
     if (items.length !== 1) throw new HttpError(400, "invalid_body", "PATCH expects a single JSON object");
-    const res = deps.storage.transactionSync(() => repo.patchById(identifier, items[0]!));
+    const existingRaw = repo.getRawById(identifier);
+    if (!existingRaw) throw new HttpError(404, "not_found", `Document ${identifier} not found in ${collection}`);
+    if (!existingRaw.isValid) {
+      throw new HttpError(410, "gone", `Document ${identifier} in ${collection} has been deleted`);
+    }
+    const patchInput = sanitizeV3Patch(items[0]!, authCtx);
+    const res = deps.storage.transactionSync(() => repo.patchById(identifier, patchInput));
     if (!res) throw new HttpError(404, "not_found", `Document ${identifier} not found in ${collection}`);
-    deps.onMutation?.(collection, [res.doc]);
-    return jsonResponse({ status: 200, lastModified: res.modifiedMs }, 200, lastModifiedHeader(res.modifiedMs));
+    deps.onMutation?.(collection, [res.doc], "update");
+    return jsonResponse({ status: 200, identifier, lastModified: res.modifiedMs }, 200, lastModifiedHeader(res.modifiedMs));
   }
 
   if (method === "DELETE") {

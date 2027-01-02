@@ -66,6 +66,13 @@ export interface ApiV1Deps {
   onDelete?: (collection: CollectionName, ids: readonly string[]) => void;
 }
 
+function toV1Treatment<T extends { created_at: string; timestamp?: unknown }>(doc: T): T & { timestamp: unknown } {
+  // NightscoutKit (Loop) uses API v1 and strictly requires an ISO `timestamp` string on fetched treatments,
+  // whereas AAPS 4.0.2 (API v3 / Socket.IO) deserializes `timestamp` as `Long?`.
+  if (doc.timestamp !== undefined) return doc as T & { timestamp: unknown };
+  return { ...doc, timestamp: doc.created_at };
+}
+
 function sendEntries(entries: readonly EntryDoc[], format: ResponseFormat, status = 200): Response {
   if (format === "tsv") return textResponse(formatEntriesTsv(entries), "text/tab-separated-values", status);
   if (format === "csv") return textResponse(formatEntriesCsv(entries), "text/csv", status);
@@ -276,12 +283,12 @@ export async function handleApiV1(
       deps.auth.requirePermission(authCtx, "api:treatments:read");
       if (sub) {
         const doc = deps.treatments.getById(sub);
-        return jsonResponse(doc ? [doc] : []);
+        return jsonResponse(doc ? [toV1Treatment(doc)] : []);
       }
       const q = parseV1QueryParams(url.searchParams, 100);
       assertQuerySecurity(q.filters, authCtx);
       q.maxScanRows = authCtx.method === "default" ? 2_000 : 5_000;
-      return jsonResponse(deps.treatments.list(q));
+      return jsonResponse(deps.treatments.list(q).map(toV1Treatment));
     }
     if (method === "POST" || method === "PUT") {
       deps.auth.requirePermission(authCtx, method === "POST" ? "api:treatments:create" : "api:treatments:update");
@@ -291,8 +298,9 @@ export async function handleApiV1(
       if (sub && items.length === 1 && !items[0]!._id) items[0]!._id = sub;
       const saved = deps.storage.transactionSync(() => deps.treatments.upsertBatch(items));
       deps.onMutation?.("treatments", saved);
+      const out = saved.map(toV1Treatment);
       // Upstream v1 POST returns array for array input or array/object; returning array is accepted by AAPS/Loop/xDrip+
-      return jsonResponse(method === "PUT" && !wasArray ? saved[0] : saved);
+      return jsonResponse(method === "PUT" && !wasArray ? out[0] : out);
     }
     if (method === "DELETE") {
       deps.auth.requirePermission(authCtx, "api:treatments:delete");

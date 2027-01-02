@@ -57,6 +57,33 @@ function profileRowToDoc(row: ProfileRow, includeValidity = false): ProfileDoc {
   return doc;
 }
 
+function payloadIgnoringSrvCreated(json: string): string {
+  if (!json.includes('"srvCreated"')) return json;
+  try {
+    const obj = JSON.parse(json) as Record<string, unknown>;
+    if (!Object.prototype.hasOwnProperty.call(obj, "srvCreated")) return json;
+    delete obj.srvCreated;
+    return stableStringify(obj);
+  } catch {
+    return json;
+  }
+}
+
+function payloadPreservingSrvCreated(existingJson: string, nextJson: string): string {
+  if (!existingJson.includes('"srvCreated"') || !nextJson.includes('"srvCreated"')) return nextJson;
+  try {
+    const exObj = JSON.parse(existingJson) as Record<string, unknown>;
+    if (typeof exObj.srvCreated !== "number" || !Number.isFinite(exObj.srvCreated) || exObj.srvCreated <= 0) {
+      return nextJson;
+    }
+    const nextObj = JSON.parse(nextJson) as Record<string, unknown>;
+    nextObj.srvCreated = exObj.srvCreated;
+    return stableStringify(nextObj);
+  } catch {
+    return nextJson;
+  }
+}
+
 export class ProfilesRepository {
   private cache: ProfileDoc[] | null = null;
 
@@ -163,25 +190,36 @@ export class ProfilesRepository {
         "SELECT * FROM profiles WHERE start_ms = ? AND is_valid = 1 LIMIT 5",
         startMs,
       ).toArray();
-      existing = candidates.find((c) => c.payload_json === payloadJson) ?? null;
+      existing =
+        candidates.find(
+          (c) =>
+            c.payload_json === payloadJson ||
+            payloadIgnoringSrvCreated(c.payload_json) === payloadIgnoringSrvCreated(payloadJson),
+        ) ?? null;
     }
 
-    if (existing !== null && existing.is_valid === 1 && existing.payload_json === payloadJson) {
+    if (
+      existing !== null &&
+      existing.is_valid === 1 &&
+      (existing.payload_json === payloadJson ||
+        payloadIgnoringSrvCreated(existing.payload_json) === payloadIgnoringSrvCreated(payloadJson))
+    ) {
       return { doc: profileRowToDoc(existing), created: false, deduplicated: true, modifiedMs: existing.modified_ms };
     }
 
     const modifiedMs = this.clock.next(this.sql, nowMs, "profiles");
     if (existing !== null) {
+      const nextPayloadJson = payloadPreservingSrvCreated(existing.payload_json, payloadJson);
       archiveRevision(this.sql, "profile", existing.id, existing.modified_ms, profileRowToDoc(existing));
       this.sql.exec(
         `UPDATE profiles SET start_ms = ?, start_date = ?, default_profile = ?, modified_ms = ?, is_valid = 1, payload_json = ? WHERE id = ?`,
-        startMs, startDate, defaultProfile, modifiedMs, payloadJson, existing.id,
+        startMs, startDate, defaultProfile, modifiedMs, nextPayloadJson, existing.id,
       );
       this.invalidateCache();
       return {
         doc: profileRowToDoc({
           id: existing.id, start_ms: startMs, start_date: startDate,
-          default_profile: defaultProfile, modified_ms: modifiedMs, is_valid: 1, payload_json: payloadJson,
+          default_profile: defaultProfile, modified_ms: modifiedMs, is_valid: 1, payload_json: nextPayloadJson,
         }),
         created: false,
         deduplicated: explicitId === null,
@@ -300,24 +338,35 @@ export class GenericDocumentsRepository {
         this.collection,
         sortMs,
       ).toArray();
-      existing = candidates.find((c) => c.payload_json === payloadJson) ?? null;
+      existing =
+        candidates.find(
+          (c) =>
+            c.payload_json === payloadJson ||
+            payloadIgnoringSrvCreated(c.payload_json) === payloadIgnoringSrvCreated(payloadJson),
+        ) ?? null;
     }
 
-    if (existing !== null && existing.is_valid === 1 && existing.payload_json === payloadJson) {
+    if (
+      existing !== null &&
+      existing.is_valid === 1 &&
+      (existing.payload_json === payloadJson ||
+        payloadIgnoringSrvCreated(existing.payload_json) === payloadIgnoringSrvCreated(payloadJson))
+    ) {
       return { doc: this.rowToDoc(existing), created: false, deduplicated: true, modifiedMs: existing.modified_ms };
     }
 
     const modifiedMs = this.clock.next(this.sql, nowMs, "documents");
     if (existing !== null) {
+      const nextPayloadJson = payloadPreservingSrvCreated(existing.payload_json, payloadJson);
       archiveRevision(this.sql, this.collection, existing.id, existing.modified_ms, this.rowToDoc(existing));
       this.sql.exec(
         "UPDATE documents SET sort_ms = ?, modified_ms = ?, is_valid = 1, payload_json = ? WHERE collection = ? AND id = ?",
-        sortMs, modifiedMs, payloadJson, this.collection, existing.id,
+        sortMs, modifiedMs, nextPayloadJson, this.collection, existing.id,
       );
       return {
         doc: this.rowToDoc({
           collection: this.collection, id: existing.id, sort_ms: sortMs,
-          modified_ms: modifiedMs, is_valid: 1, payload_json: payloadJson,
+          modified_ms: modifiedMs, is_valid: 1, payload_json: nextPayloadJson,
         }),
         created: false,
         deduplicated: explicitId === null,

@@ -36,7 +36,7 @@ export default {
       return jsonResponse({
         status: "ok",
         engine: "yoyi",
-        version: "20261227",
+        version: "20270103",
         storage: "cloudflare-durable-object-sqlite",
       });
     }

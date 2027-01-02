@@ -180,6 +180,23 @@ const API3_OP_MAP: Record<string, QueryFilter["op"]> = {
   re: "re",
 };
 
+function parseV3Scalar(raw: string): unknown {
+  // Nightscout API v3 quotes string literals with single quotes (`'123'`) so numeric-looking names stay strings.
+  if (raw.length >= 2 && raw.startsWith("'") && raw.endsWith("'")) {
+    return raw.slice(1, -1);
+  }
+  return coerceQueryScalar(raw);
+}
+
+function parseV3ListValues(raw: string): unknown[] {
+  // AAPS 4.0.2 `findPumpRecordSubject` sends `subject$nin='master1|123'` where the outer single quotes
+  // keep every `|`-separated item as a literal string.
+  if (raw.length >= 2 && raw.startsWith("'") && raw.endsWith("'")) {
+    return raw.slice(1, -1).split("|");
+  }
+  return raw.split("|").map(parseV3Scalar);
+}
+
 export function parseV3QueryParams(
   searchParams: URLSearchParams,
   defaultLimit = 100,
@@ -232,12 +249,12 @@ export function parseV3QueryParams(
       const op = API3_OP_MAP[rawOp];
       if (!op) continue;
       if (op === "in" || op === "nin") {
-        filters.push({ field, op, value: value.split("|").map(coerceQueryScalar) });
+        filters.push({ field, op, value: parseV3ListValues(value) });
       } else {
-        filters.push({ field, op, value: coerceQueryScalar(value) });
+        filters.push({ field, op, value: parseV3Scalar(value) });
       }
     } else {
-      filters.push({ field: key, op: "eq", value: coerceQueryScalar(value) });
+      filters.push({ field: key, op: "eq", value: parseV3Scalar(value) });
     }
   }
 
@@ -384,7 +401,16 @@ function getNestedValue(doc: Record<string, unknown>, path: string): unknown {
   return cur;
 }
 
-const TIMESTAMP_LIKE_FIELDS = new Set(["date", "dateString", "created_at", "startDate", "mills", "timestamp", "srvModified"]);
+const TIMESTAMP_LIKE_FIELDS = new Set([
+  "date",
+  "dateString",
+  "created_at",
+  "startDate",
+  "mills",
+  "timestamp",
+  "srvModified",
+  "srvCreated",
+]);
 
 function compareValues(field: string, a: unknown, b: unknown): number | null {
   if (typeof a === "number" && typeof b === "number") return a - b;

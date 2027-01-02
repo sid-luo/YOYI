@@ -56,6 +56,7 @@ const ENTRY_COLUMN_MAP: Record<string, ColumnBindingSpec> = {
   device: { column: "device", kind: "text" },
   noise: { column: "noise", kind: "number" },
   srvModified: { column: "modified_ms", kind: "timestamp" },
+  srvCreated: { column: "created_ms", kind: "timestamp" },
 };
 
 export interface UpsertResult<T> {

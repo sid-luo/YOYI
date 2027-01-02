@@ -199,13 +199,57 @@ export async function handleApiV2(
       return jsonResponse({ status: 200, permission, granted: true }, 200);
     }
 
-    // Roles: read-only built-in roles list (custom role mutations disabled to eliminate role-override risk)
+    // Roles management (admin only):
+    // - Built-in roles are immutable and returned without `_id` (matching Nightscout 15.0.9 & AAPS NSAuthRole).
+    // - Custom roles (e.g. AAPS 4.0.2 `aaps-client`) are stored in SQLite and returned with a stable `_id`.
     if (resource === "roles") {
       deps.auth.requirePermission(authCtx, "admin:roles");
       if (method === "GET" || method === "HEAD") {
-        return jsonResponse(deps.auth.listRoles());
+        return jsonResponse(
+          deps.auth.listRoles().map((r) =>
+            r.builtin
+              ? { name: r.name, permissions: r.permissions, notes: r.notes }
+              : {
+                  _id: r._id,
+                  name: r.name,
+                  permissions: r.permissions,
+                  notes: r.notes,
+                  created: new Date(r.createdMs).toISOString(),
+                },
+          ),
+        );
       }
-      throw new HttpError(405, "roles_read_only", "Custom role mutations are disabled; use built-in roles");
+      if (method === "POST" || method === "PUT") {
+        const { items } = await parseDocumentPayload(request);
+        const body = items[0];
+        if (!body || typeof body.name !== "string") {
+          throw new HttpError(400, "invalid_role", "Role name is required");
+        }
+        const permissions = Array.isArray(body.permissions)
+          ? body.permissions.filter((p): p is string => typeof p === "string")
+          : [];
+        const notes = typeof body.notes === "string" ? body.notes : "";
+        const targetId =
+          typeof body._id === "string" && body._id.trim().length > 0
+            ? body._id.trim()
+            : segments[2];
+        const saved = deps.auth.upsertRole(body.name, permissions, notes, targetId);
+        return jsonResponse(
+          {
+            _id: saved._id,
+            name: saved.name,
+            permissions: saved.permissions,
+            notes: saved.notes,
+            created: new Date(saved.createdMs).toISOString(),
+          },
+          method === "POST" && saved.created ? 201 : 200,
+        );
+      }
+      if (method === "DELETE" && segments[2]) {
+        const removed = deps.auth.deleteRole(segments[2]);
+        return jsonResponse({ ok: removed ? 1 : 0 }, removed ? 200 : 404);
+      }
+      throw new HttpError(405, "method_not_allowed", "Method not allowed");
     }
 
     // Subjects (Access Tokens) management (admin only)

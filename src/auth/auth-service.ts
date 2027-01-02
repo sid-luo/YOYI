@@ -603,25 +603,59 @@ export class AuthService {
 
   // --- Management CRUD (roles & subjects) ---
 
-  listRoles(): AuthRole[] {
-    this.ensureLoaded();
-    return [...this.rolesCache!.values()];
+  isBuiltinRole(name: string): boolean {
+    return Object.prototype.hasOwnProperty.call(BUILTIN_ROLES, name.trim());
   }
 
-  upsertRole(name: string, permissions: string[], notes = ""): AuthRole {
+  roleIdForName(name: string): string {
+    return `role:${name}`;
+  }
+
+  listRoles(): Array<AuthRole & { builtin: boolean; _id?: string }> {
+    this.ensureLoaded();
+    return [...this.rolesCache!.values()].map((r) => {
+      const builtin = this.isBuiltinRole(r.name);
+      return builtin
+        ? { ...r, builtin: true }
+        : { ...r, builtin: false, _id: this.roleIdForName(r.name) };
+    });
+  }
+
+  upsertRole(name: string, permissions: string[], notes = "", targetId?: string): AuthRole & { _id: string; created: boolean } {
     const cleanName = name.trim();
-    if (!cleanName) throw new AuthError(400, "invalid_role", "Role name is required");
-    if (Object.prototype.hasOwnProperty.call(BUILTIN_ROLES, cleanName)) {
+    if (!cleanName || cleanName.length > 64) {
+      throw new AuthError(400, "invalid_role", "Role name must be 1-64 characters");
+    }
+    if (this.isBuiltinRole(cleanName)) {
       throw new AuthError(403, "builtin_role_protected", `Built-in role '${cleanName}' cannot be modified`);
     }
-    const createdMs = Date.now();
+    if (!Array.isArray(permissions) || permissions.length > 64) {
+      throw new AuthError(400, "invalid_permissions", "Role permissions must be an array of at most 64 strings");
+    }
+    const cleanPerms = permissions
+      .filter((p): p is string => typeof p === "string")
+      .map((p) => p.trim())
+      .filter((p) => p.length > 0 && p.length <= 128);
+    const cleanNotes = typeof notes === "string" ? notes.slice(0, 512) : "";
+
+    this.ensureLoaded();
+    const existingById = targetId?.startsWith("role:") ? targetId.slice(5) : targetId?.trim();
+    if (existingById && existingById !== cleanName) {
+      if (this.isBuiltinRole(existingById)) {
+        throw new AuthError(403, "builtin_role_protected", `Built-in role '${existingById}' cannot be modified`);
+      }
+      this.sql.exec("DELETE FROM auth_roles WHERE name = ?", existingById);
+    }
+
+    const alreadyExisted = this.rolesCache!.has(cleanName) && !this.isBuiltinRole(cleanName);
+    const createdMs = alreadyExisted ? (this.rolesCache!.get(cleanName)?.createdMs ?? Date.now()) : Date.now();
     this.sql.exec(
       `INSERT INTO auth_roles (name, permissions_json, notes, created_ms)
        VALUES (?, ?, ?, ?)
        ON CONFLICT(name) DO UPDATE SET permissions_json = excluded.permissions_json, notes = excluded.notes`,
       cleanName,
-      JSON.stringify(permissions),
-      notes,
+      JSON.stringify(cleanPerms),
+      cleanNotes,
       createdMs,
     );
     this.sql.exec(
@@ -630,12 +664,31 @@ export class AuthService {
     );
     this.hasCustomRoles = true;
     this.invalidateCache();
-    return { name: cleanName, permissions, notes, createdMs };
+    return {
+      _id: this.roleIdForName(cleanName),
+      name: cleanName,
+      permissions: cleanPerms,
+      notes: cleanNotes,
+      createdMs,
+      created: !alreadyExisted,
+    };
   }
 
-  deleteRole(name: string): boolean {
-    if (name in BUILTIN_ROLES) return false;
-    const cur = this.sql.exec("DELETE FROM auth_roles WHERE name = ?", name);
+  deleteRole(nameOrId: string): boolean {
+    const clean = nameOrId.startsWith("role:") ? nameOrId.slice(5).trim() : nameOrId.trim();
+    if (!clean) return false;
+    if (this.isBuiltinRole(clean)) {
+      throw new AuthError(403, "builtin_role_protected", `Built-in role '${clean}' cannot be deleted`);
+    }
+    const cur = this.sql.exec("DELETE FROM auth_roles WHERE name = ?", clean);
+    const remaining = this.sql.exec<{ c: number }>("SELECT COUNT(*) AS c FROM auth_roles").one().c;
+    if (remaining === 0) {
+      this.sql.exec(
+        "INSERT INTO meta (key, value) VALUES (?, '0') ON CONFLICT(key) DO UPDATE SET value = '0'",
+        META_HAS_CUSTOM_ROLES,
+      );
+      this.hasCustomRoles = false;
+    }
     this.invalidateCache();
     return cur.rowsWritten > 0;
   }

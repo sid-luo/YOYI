@@ -254,7 +254,11 @@ export class LightscoutStore extends DurableObject<Env> {
     broadcastDataUpdate(this.ctx, collection, deletedDocs, lazyProps, "delete");
   }
 
-  private handleMutation(collection: CollectionName, saved: readonly Record<string, unknown>[]): void {
+  private handleMutation(
+    collection: CollectionName,
+    saved: readonly Record<string, unknown>[],
+    eventType: "create" | "update" = "create",
+  ): void {
     if (saved.length === 0) return;
     this.maintenance.invalidateQuotaCache();
     const envSnap = extractEnvSnapshot(this.env);
@@ -294,7 +298,7 @@ export class LightscoutStore extends DurableObject<Env> {
               now,
             )
         : undefined;
-      broadcastDataUpdate(this.ctx, collection, saved, lazyProps, "create", {
+      broadcastDataUpdate(this.ctx, collection, saved, lazyProps, eventType, {
         units: envSnap.DISPLAY_UNITS,
         ...(collection === "entries" ? { latestSgv: () => getLatestTwoSgvs()[0] ?? null } : {}),
       });
@@ -568,8 +572,12 @@ export class LightscoutStore extends DurableObject<Env> {
         sql: this.ctx.storage.sql,
         env: envSnap,
         externalFetch: this.alertFetch,
-        onMutation: (collection: CollectionName, saved: readonly Record<string, unknown>[]) => {
-          this.handleMutation(collection, saved);
+        onMutation: (
+          collection: CollectionName,
+          saved: readonly Record<string, unknown>[],
+          eventType: "create" | "update" = "create",
+        ) => {
+          this.handleMutation(collection, saved, eventType);
         },
         onDelete: (collection: CollectionName, ids: readonly string[]) => {
           this.handleDelete(collection, ids);

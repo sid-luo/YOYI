@@ -61,7 +61,7 @@ After deploying your YOYI instance, open the site, click **Unlock** in the top-r
 
 ## 3. AndroidAPS (AAPS 4.0+ · NSClientV3)
 
-> **Status**: Verified end-to-end on Pixel 7 running AndroidAPS 4.0.1 with Virtual Pump + OpenAPS SMB (see [closed-loop test report](../TEST_REPORT_CLOSED_LOOP.md)).
+> **Status**: Verified end-to-end on Pixel 7 running **AndroidAPS 4.0.2** (Nightscout `15.0.9` compatibility, Master–Client remote control with automatic `aaps-client` role/token provisioning, QR/PIN pairing, signed Ping-Pong ACK, live `food` push, and Virtual Pump + OpenAPS SMB; see [closed-loop test report](../TEST_REPORT_CLOSED_LOOP.md)).
 
 **Step 1: Copy Nightscout URL & Access Token directly in YOYI (no extra generation step)**
 1. Unlock YOYI and open **Settings → Glucose Data Source → AAPS Loop**;

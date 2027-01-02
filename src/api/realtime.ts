@@ -17,7 +17,7 @@ import { hasPermission } from "../auth/shiro";
 import type { AlertGroup, ActiveAlert } from "../domain/alerts";
 import { buildLampGlucoseFrame, type SugerRgbVariant } from "../domain/suger-rgb";
 import type { AuthContext, CollectionName, EntryDoc, StoreEnvSnapshot } from "../types";
-import { generateObjectId } from "../utils/helpers";
+import { generateObjectId, parseTimestampMs } from "../utils/helpers";
 import { corsHeaders, jsonResponse, readBodyText } from "./http-utils";
 
 const ALL_READABLE_COLLECTIONS: readonly CollectionName[] = [
@@ -191,8 +191,11 @@ function formatAckFrame(namespace: string, ackId: string, body: unknown): string
   return `43${nspPrefix}${ackId}${JSON.stringify([body])}`;
 }
 
-function toWireStorageCollection(col: CollectionName): string {
-  return col === "food" ? "foods" : col;
+function canAckAlarms(permissions: readonly string[]): boolean {
+  return (
+    hasPermission(permissions, "api:treatments:create") ||
+    hasPermission(permissions, "notifications:alarm:ack")
+  );
 }
 
 function fromWireStorageCollection(wire: string): CollectionName | null {
@@ -209,6 +212,15 @@ function fromWireStorageCollection(wire: string): CollectionName | null {
     return low;
   }
   return null;
+}
+
+function normalizeWireStorageName(wire: string, internalCol: CollectionName): string {
+  // Preserve client's requested wire name for food (`"food"` in Nightscout 15.0.9 / AAPS 4.0.2+,
+  // `"foods"` in legacy AAPS 4.0.1) so both versions receive matching `colName` frames.
+  if (internalCol === "food") {
+    return wire.trim().toLowerCase() === "foods" ? "foods" : "food";
+  }
+  return internalCol;
 }
 
 /**
@@ -312,7 +324,7 @@ async function processSocketIoPacket(
     state.authMethod = authCtx.method;
     if (authCtx.subjectId !== undefined) state.subjectId = authCtx.subjectId;
     state.allowedCollections = allowedCols;
-    state.canAck = hasPermission(authCtx.permissions, "api:treatments:create");
+    state.canAck = canAckAlarms(authCtx.permissions);
     const nsps = new Set(state.namespaces);
     nsps.add(namespace);
     state.namespaces = [...nsps];
@@ -320,12 +332,13 @@ async function processSocketIoPacket(
     if (namespace === "/storage") {
       const requested = Array.isArray(reqObj.collections)
         ? reqObj.collections.filter((c): c is string => typeof c === "string")
-        : ["devicestatus", "entries", "profile", "treatments", "foods", "settings"];
+        : ["devicestatus", "entries", "profile", "treatments", "food", "settings"];
       const granted: string[] = [];
       for (const wireCol of requested) {
         const internalCol = fromWireStorageCollection(wireCol);
         if (internalCol && hasPermission(authCtx.permissions, `api:${internalCol}:read`)) {
-          granted.push(toWireStorageCollection(internalCol));
+          const normalizedWire = normalizeWireStorageName(wireCol, internalCol);
+          if (!granted.includes(normalizedWire)) granted.push(normalizedWire);
         }
       }
       state.storageCollections = granted;
@@ -361,7 +374,7 @@ async function processSocketIoPacket(
       state.authMethod = ctx.method;
       if (ctx.subjectId !== undefined) state.subjectId = ctx.subjectId;
       state.allowedCollections = allowedCols;
-      state.canAck = hasPermission(ctx.permissions, "api:treatments:create");
+      state.canAck = canAckAlarms(ctx.permissions);
       const nsps = new Set(state.namespaces);
       nsps.add("/");
       state.namespaces = [...nsps];
@@ -402,7 +415,7 @@ export async function acceptRealtimeWebSocket(
   const reqSid = url.searchParams.get("sid")?.trim() ?? "";
   const allowedCollections = computeAllowedCollections(authCtx.permissions);
   const canRead = hasPermission(authCtx.permissions, "api:entries:read");
-  const canAck = hasPermission(authCtx.permissions, "api:treatments:create");
+  const canAck = canAckAlarms(authCtx.permissions);
 
   if (upgrade !== "websocket") {
     if (kind === "sio" && url.searchParams.get("transport") === "polling") {
@@ -893,14 +906,38 @@ export function broadcastDataUpdate(
   if (sockets.length === 0) return 0;
 
   const now = Date.now();
-  const wireCol = toWireStorageCollection(collection);
 
   // Lazy serialization & property computation: skip 100% of browser-only work
   // when only AAPS `/storage` or Suger RGB hardware sockets are connected!
   let wsFrame: string | null = null;
   let lampGlucoseFrame: string | null | undefined = undefined;
   let sioRootFrame: string | null = null;
-  let storageFrames: string[] | null = null;
+  const storageFramesByWire = new Map<string, string[]>();
+  const getStorageFrames = (wireName: string): string[] => {
+    let frames = storageFramesByWire.get(wireName);
+    if (!frames) {
+      if (eventType === "delete") {
+        frames = items
+          .map((doc) => String(doc.identifier ?? doc._id ?? ""))
+          .filter(Boolean)
+          .map((identifier) => `42/storage,${JSON.stringify(["delete", { colName: wireName, identifier }])}`);
+      } else {
+        frames = items.map((rawDoc) => {
+          let doc = rawDoc;
+          // AAPS 4.0.2 kotlinx.serialization requires `RemoteTreatment.timestamp` to be `Long?`, never an ISO string.
+          if (collection === "treatments" && typeof rawDoc.timestamp === "string") {
+            const ms = parseTimestampMs(rawDoc.timestamp);
+            doc = { ...rawDoc };
+            if (ms !== null) doc.timestamp = ms;
+            else delete doc.timestamp;
+          }
+          return `42/storage,${JSON.stringify([eventType, { colName: wireName, doc }])}`;
+        });
+      }
+      storageFramesByWire.set(wireName, frames);
+    }
+    return frames;
+  };
 
   let delivered = 0;
   for (const ws of sockets) {
@@ -999,21 +1036,20 @@ export function broadcastDataUpdate(
         sentAny = true;
       }
 
-      if (nsps.includes("/storage") && (att.storageCollections ?? []).includes(wireCol)) {
-        if (storageFrames === null) {
-          if (eventType === "delete") {
-            storageFrames = items
-              .map((doc) => String(doc.identifier ?? doc._id ?? ""))
-              .filter(Boolean)
-              .map((identifier) => `42/storage,${JSON.stringify(["delete", { colName: wireCol, identifier }])}`);
-          } else {
-            storageFrames = items.map((doc) => `42/storage,${JSON.stringify([eventType, { colName: wireCol, doc }])}`);
+      if (nsps.includes("/storage")) {
+        const subscribed = att.storageCollections ?? [];
+        const targetWireNames =
+          collection === "food"
+            ? subscribed.filter((w) => w === "food" || w === "foods")
+            : subscribed.includes(collection)
+              ? [collection]
+              : [];
+        for (const wireName of targetWireNames) {
+          for (const frame of getStorageFrames(wireName)) {
+            ws.send(frame);
           }
+          sentAny = true;
         }
-        for (const frame of storageFrames) {
-          ws.send(frame);
-        }
-        sentAny = true;
       }
 
       // Opportunistically refresh Engine.IO v4 client heartbeat timer during real traffic

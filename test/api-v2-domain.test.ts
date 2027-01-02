@@ -181,19 +181,34 @@ describe("Lightscout M2 domain calculators (Profile / IOB / COB) & API v2", () =
     expect(ddata.treatments).toHaveLength(2); // 36h Sensor Start + 40m Bolus (50h Site Change outside 48h window)
     expect(ddata.devicestatus).toHaveLength(1);
 
-    // Roles endpoint is read-only built-in roles (custom role writes disabled to protect built-in roles)
+    // Roles endpoint allows admin custom role CRUD (required by AAPS 4.0.2 ClientTokens)
+    // while strictly protecting built-in roles from mutation and keeping built-in roles without `_id`.
+    const builtinOverwriteRes = await SELF.fetch(`https://lightscout.test/api/v2/authorization/roles?tenant=${tenant}`, {
+      method: "POST",
+      headers: admin,
+      body: JSON.stringify({ name: "readable", permissions: ["*"], notes: "escalate" }),
+    });
+    expect(builtinOverwriteRes.status).toBe(403);
     const roleWriteRes = await SELF.fetch(`https://lightscout.test/api/v2/authorization/roles?tenant=${tenant}`, {
       method: "POST",
       headers: admin,
       body: JSON.stringify({ name: "watch-only", permissions: ["api:entries:read", "api:status:read"], notes: "watch" }),
     });
-    expect(roleWriteRes.status).toBe(405);
+    expect(roleWriteRes.status).toBe(201);
+    const createdRole = await roleWriteRes.json() as { _id: string; name: string; permissions: string[] };
+    expect(createdRole._id).toBe("role:watch-only");
     const roles = await (await SELF.fetch(`https://lightscout.test/api/v2/authorization/roles?tenant=${tenant}`, {
       headers: admin,
-    })).json() as Array<{ name: string }>;
-    expect(roles.some((r) => r.name === "admin")).toBe(true);
-    expect(roles.some((r) => r.name === "readable")).toBe(true);
-    expect(roles.some((r) => r.name === "denied")).toBe(true);
+    })).json() as Array<{ _id?: string; name: string }>;
+    expect(roles.find((r) => r.name === "admin")?._id).toBeUndefined();
+    expect(roles.find((r) => r.name === "readable")?._id).toBeUndefined();
+    expect(roles.find((r) => r.name === "denied")?._id).toBeUndefined();
+    expect(roles.find((r) => r.name === "watch-only")?._id).toBe("role:watch-only");
+    // Clean up custom role so the SQLite read budget test below runs in the zero-custom-roles fast path
+    expect((await SELF.fetch(`https://lightscout.test/api/v2/authorization/roles/watch-only?tenant=${tenant}`, {
+      method: "DELETE",
+      headers: admin,
+    })).status).toBe(200);
 
     // Measure exact SQLite reads for selective & full /api/v2/properties
     const stub = env.STORE.get(env.STORE.idFromName(tenant)) as DurableObjectStub<LightscoutStore>;

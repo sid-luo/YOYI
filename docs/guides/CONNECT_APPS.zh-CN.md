@@ -65,7 +65,7 @@
 
 ## 3. AndroidAPS（AAPS 4.0+ · NSClientV3 闭环）
 
-> **实测状态**：Pixel 7 真机 AndroidAPS 4.0.1 + Virtual Pump + OpenAPS SMB 全链路双向同步实测通过（详见 [三大闭环测试报告](../TEST_REPORT_CLOSED_LOOP.md)）。
+> **实测状态**：Pixel 7 真机 **AndroidAPS 4.0.2** 全链路实测通过——完整兼容 Nightscout `15.0.9`、支持 Master–Client 远程控制（QR 码/PIN 配对、自动签发 `aaps-client` 角色与专属客户端令牌、签名 Ping-Pong、Food 实时推送）及 Virtual Pump + OpenAPS SMB（详见 [三大闭环测试报告](../TEST_REPORT_CLOSED_LOOP.md)）。
 
 **第一步：在 YOYI 后台直接复制 AAPS 连接信息（无需额外生成令牌）**
 1. 解锁后进入 YOYI **设置 → 血糖数据源 → 点击「AAPS 闭环」**；

@@ -27,7 +27,7 @@ interface TreatmentRow {
 }
 
 const KNOWN_TREATMENT_KEYS = new Set([
-  "_id", "identifier", "eventType", "created_at", "mills", "timestamp",
+  "_id", "identifier", "eventType", "created_at", "mills",
   "enteredBy", "insulin", "carbs", "duration", "rate", "absolute", "percent",
   "notes", "profile", "utcOffset", "srvModified", "isValid",
 ]);
@@ -56,8 +56,6 @@ function rowToDoc(row: TreatmentRow, includeValidity = false): TreatmentDoc {
     identifier: row.id,
     eventType: row.event_type,
     created_at: row.created_at,
-    // NightscoutKit (Loop) strictly requires `timestamp` ISO string on fetched treatments!
-    timestamp: typeof extra.timestamp === "string" ? extra.timestamp : row.created_at,
     mills: row.created_ms,
   };
   if (row.entered_by !== null) doc.enteredBy = row.entered_by;
@@ -147,6 +145,35 @@ function normalizeTreatmentInput(raw: Record<string, unknown>, nowMs: number): N
   };
 }
 
+function extraJsonIgnoringSrvCreated(json: string | null): string | null {
+  if (!json || !json.includes('"srvCreated"')) return json;
+  try {
+    const obj = JSON.parse(json) as Record<string, unknown>;
+    if (!Object.prototype.hasOwnProperty.call(obj, "srvCreated")) return json;
+    delete obj.srvCreated;
+    return Object.keys(obj).length > 0 ? stableStringify(obj) : null;
+  } catch {
+    return json;
+  }
+}
+
+function preserveExistingSrvCreated(existingJson: string | null, inputJson: string | null): string | null {
+  if (!existingJson || !existingJson.includes('"srvCreated"') || !inputJson || !inputJson.includes('"srvCreated"')) {
+    return inputJson;
+  }
+  try {
+    const exObj = JSON.parse(existingJson) as Record<string, unknown>;
+    if (typeof exObj.srvCreated !== "number" || !Number.isFinite(exObj.srvCreated) || exObj.srvCreated <= 0) {
+      return inputJson;
+    }
+    const inObj = JSON.parse(inputJson) as Record<string, unknown>;
+    inObj.srvCreated = exObj.srvCreated;
+    return stableStringify(inObj);
+  } catch {
+    return inputJson;
+  }
+}
+
 function treatmentEquals(row: TreatmentRow, input: NormalizedTreatmentInput): boolean {
   return (
     row.is_valid === 1 &&
@@ -163,7 +190,8 @@ function treatmentEquals(row: TreatmentRow, input: NormalizedTreatmentInput): bo
     row.notes === input.notes &&
     row.profile === input.profile &&
     row.utc_offset === input.utcOffset &&
-    row.extra_json === input.extraJson
+    (row.extra_json === input.extraJson ||
+      extraJsonIgnoringSrvCreated(row.extra_json) === extraJsonIgnoringSrvCreated(input.extraJson))
   );
 }
 
@@ -238,6 +266,7 @@ export class TreatmentsRepository {
     const modifiedMs = this.clock.next(this.sql, nowMs, "treatments");
 
     if (existing !== null) {
+      const nextExtraJson = preserveExistingSrvCreated(existing.extra_json, input.extraJson);
       archiveRevision(this.sql, "treatments", existing.id, existing.modified_ms, rowToDoc(existing));
       this.sql.exec(
         `UPDATE treatments SET
@@ -247,7 +276,7 @@ export class TreatmentsRepository {
          WHERE id = ?`,
         input.eventType, input.createdMs, input.createdAt, input.enteredBy,
         input.insulin, input.carbs, input.duration, input.rate, input.absolute, input.percent,
-        input.notes, input.profile, input.utcOffset, modifiedMs, input.extraJson,
+        input.notes, input.profile, input.utcOffset, modifiedMs, nextExtraJson,
         existing.id,
       );
       return {
@@ -268,7 +297,7 @@ export class TreatmentsRepository {
           utc_offset: input.utcOffset,
           modified_ms: modifiedMs,
           is_valid: 1,
-          extra_json: input.extraJson,
+          extra_json: nextExtraJson,
         }),
         created: false,
         deduplicated: input.explicitId === null,

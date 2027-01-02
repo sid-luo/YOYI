@@ -61,6 +61,33 @@ function extractBattery(raw: Record<string, unknown>): number | null {
   return null;
 }
 
+function payloadIgnoringSrvCreated(json: string): string {
+  if (!json.includes('"srvCreated"')) return json;
+  try {
+    const obj = JSON.parse(json) as Record<string, unknown>;
+    if (!Object.prototype.hasOwnProperty.call(obj, "srvCreated")) return json;
+    delete obj.srvCreated;
+    return stableStringify(obj);
+  } catch {
+    return json;
+  }
+}
+
+function payloadPreservingSrvCreated(existingJson: string, nextJson: string): string {
+  if (!existingJson.includes('"srvCreated"') || !nextJson.includes('"srvCreated"')) return nextJson;
+  try {
+    const exObj = JSON.parse(existingJson) as Record<string, unknown>;
+    if (typeof exObj.srvCreated !== "number" || !Number.isFinite(exObj.srvCreated) || exObj.srvCreated <= 0) {
+      return nextJson;
+    }
+    const nextObj = JSON.parse(nextJson) as Record<string, unknown>;
+    nextObj.srvCreated = exObj.srvCreated;
+    return stableStringify(nextObj);
+  } catch {
+    return nextJson;
+  }
+}
+
 export class DeviceStatusRepository {
   constructor(
     private readonly sql: SqlStorage,
@@ -111,25 +138,35 @@ export class DeviceStatusRepository {
         createdMs,
       ).toArray();
       existing =
-        candidates.find((c) => c.payload_json === payloadJson) ??
+        candidates.find(
+          (c) =>
+            c.payload_json === payloadJson ||
+            payloadIgnoringSrvCreated(c.payload_json) === payloadIgnoringSrvCreated(payloadJson),
+        ) ??
         candidates.find((c) => c.device === device) ??
         null;
     }
 
-    if (existing !== null && existing.is_valid === 1 && existing.payload_json === payloadJson) {
+    if (
+      existing !== null &&
+      existing.is_valid === 1 &&
+      (existing.payload_json === payloadJson ||
+        payloadIgnoringSrvCreated(existing.payload_json) === payloadIgnoringSrvCreated(payloadJson))
+    ) {
       return { doc: rowToDoc(existing), created: false, deduplicated: true, modifiedMs: existing.modified_ms };
     }
 
     const modifiedMs = this.clock.next(this.sql, nowMs, "devicestatus");
 
     if (existing !== null) {
+      const nextPayloadJson = payloadPreservingSrvCreated(existing.payload_json, payloadJson);
       archiveRevision(this.sql, "devicestatus", existing.id, existing.modified_ms, rowToDoc(existing));
       this.sql.exec(
         `UPDATE devicestatus SET
           device = ?, created_ms = ?, created_at = ?, uploader_battery = ?,
           modified_ms = ?, is_valid = 1, payload_json = ?
          WHERE id = ?`,
-        device, createdMs, createdAt, battery, modifiedMs, payloadJson, existing.id,
+        device, createdMs, createdAt, battery, modifiedMs, nextPayloadJson, existing.id,
       );
       return {
         doc: rowToDoc({
@@ -140,7 +177,7 @@ export class DeviceStatusRepository {
           uploader_battery: battery,
           modified_ms: modifiedMs,
           is_valid: 1,
-          payload_json: payloadJson,
+          payload_json: nextPayloadJson,
         }),
         created: false,
         deduplicated: explicitId === null,
